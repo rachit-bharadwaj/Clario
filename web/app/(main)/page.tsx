@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ScrollReveal } from '@/shared/components/ScrollReveal';
+import { ScrollReveal } from "@/shared/components/ScrollReveal";
 
 const workflow = [
   {
@@ -92,8 +92,8 @@ export default function Home() {
             </div>
 
             <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
-              Traceable ADAS validation, from{' '}
-              <span className="text-primary">campaign</span> to{' '}
+              Traceable ADAS validation, from{" "}
+              <span className="text-primary">campaign</span> to{" "}
               <span className="text-primary">signal</span>.
             </h1>
 
