@@ -1,195 +1,217 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-const workflowSteps = [
+const workflow = [
   {
-    step: '01',
+    num: '01',
     title: 'Overview',
-    detail: 'Spot campaign trends, outcome shifts, and coverage gaps.',
+    desc: 'Campaign & feature outcome trends with explicit denominators.',
   },
   {
-    step: '02',
+    num: '02',
     title: 'Explore',
-    detail: 'Filter executions by feature, build, scenario, and environment.',
+    desc: 'Filter test runs by ADAS function, build, scenario, and environment.',
   },
   {
-    step: '03',
+    num: '03',
     title: 'Investigate',
-    detail: 'Inspect signals, events, and video on a verified timeline.',
+    desc: 'Inspect bounded signal windows and events on a verified timeline.',
   },
   {
-    step: '04',
+    num: '04',
     title: 'Act',
-    detail: 'Record evidence-backed annotations and export traceable reports.',
+    desc: 'Record evidence-backed annotations and export traceable reports.',
   },
 ];
 
-const capabilities = [
+const modules = [
   {
-    title: 'Campaign & Feature Overview',
-    description:
-      'Source-backed summaries with explicit numerators, denominators, and calculation provenance—never hard-coded KPIs.',
+    tag: 'DISCOVERY',
+    title: 'Campaigns & Feature Analytics',
+    desc: 'Source-evaluated pass/fail/inconclusive summaries with numerator, denominator, and calculation provenance.',
     href: '/campaigns',
-    cta: 'View Campaigns',
+    cta: 'Open Campaigns',
   },
   {
+    tag: 'EXECUTIONS',
     title: 'Test-Run Explorer',
-    description:
-      'Server-side search and filtering across HIL, SIL, proving-ground, and real-world executions.',
+    desc: 'Server-side search and filtering across Real-World, HIL, SIL, and Proving-Ground runs.',
     href: '/runs',
     cta: 'Explore Runs',
   },
   {
-    title: 'Synchronized Investigation',
-    description:
-      'Bounded signal windows, event timelines, and annotations—with strict time-alignment guards.',
-    href: '/runs',
-    cta: 'Open Workspace',
-  },
-  {
-    title: 'Build & Campaign Comparison',
-    description:
-      'Compare software builds side-by-side with automatic population and environment compatibility checks.',
+    tag: 'COMPARISON',
+    title: 'Build & Environment Compare',
+    desc: 'Side-by-side build comparisons with automatic population and environment compatibility checks.',
     href: '/compare',
     cta: 'Compare Builds',
   },
   {
-    title: 'Data-Chain Observability',
-    description:
-      'Track ingestion and processing stage health separately from ADAS functional test outcomes.',
+    tag: 'OBSERVABILITY',
+    title: 'Data-Chain Health',
+    desc: 'Monitor ingestion and processing stage status independently from ADAS functional verdicts.',
     href: '/data-chain',
-    cta: 'Inspect Data Chain',
+    cta: 'View Data Chain',
   },
   {
-    title: 'Governance & RBAC',
-    description:
-      'OAuth 2.0 access control, immutable original artifacts, and full audit logging for every action.',
+    tag: 'GOVERNANCE',
+    title: 'RBAC & Audit Trail',
+    desc: 'OAuth 2.0 role enforcement, immutable original artifacts, and full action audit logging.',
     href: '/admin',
     cta: 'Administration',
   },
 ];
 
-const principles = [
+const guarantees = [
   {
     title: 'Source Result is Authoritative',
-    text: 'Imported pass, fail, blocked, and inconclusive verdicts are preserved verbatim.',
+    body: 'Imported verdicts from ADTF, CANoe, or evaluation pipelines are preserved verbatim—never overwritten.',
   },
   {
     title: 'No Silent Data Repair',
-    text: 'Missing channels, checksum mismatches, and timebase gaps are surfaced visibly.',
+    body: 'Missing channels, checksum mismatches, and timebase gaps are surfaced visibly.',
   },
   {
     title: 'Verified Time Alignment Only',
-    text: 'Synchronized cursors activate only when explicit timebase metadata is validated.',
+    body: 'Synchronized playback activates only when explicit timebase metadata is validated.',
   },
 ];
 
 export default function Home() {
   return (
     <div className="flex flex-col">
-      {/* Hero */}
-      <section className="border-b bg-gradient-to-b from-muted/40 to-background">
-        <div className="mx-auto max-w-7xl px-6 py-20 lg:py-28">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+      {/* Studio Hero */}
+      <section className="relative overflow-hidden border-b bg-neutral-950 text-neutral-50">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 lg:grid-cols-12 lg:py-24">
+          <div className="z-10 space-y-6 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/90 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-neutral-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               ADAS Validation Workbench • BSM • CWA • LDP • CMSR
-            </span>
-            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl">
-              From programme-level trends to{' '}
-              <span className="text-primary">evidence-backed</span> ADAS
-              investigation.
+            </div>
+
+            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+              Traceable ADAS validation, from{' '}
+              <span className="text-primary">campaign</span> to{' '}
+              <span className="text-primary">signal</span>.
             </h1>
-            <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Clario connects ADAS test-run metadata, source-evaluated metrics,
-              event timelines, and signal traces into one traceable engineering
-              workspace across Real-World, HIL, SIL, and Proving-Ground
-              campaigns.
+
+            <p className="max-w-xl text-base leading-relaxed text-neutral-400">
+              Clario unifies test-run metadata, source-evaluated metrics, event
+              timelines, and signal traces into one disciplined engineering
+              workspace across Real-World, HIL, SIL, and Proving-Ground testing.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link href="/campaigns">
                 <Button size="lg">Explore Campaigns</Button>
               </Link>
               <Link href="/runs">
-                <Button size="lg" variant="outline">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-neutral-700 bg-transparent text-neutral-100 hover:bg-neutral-900 hover:text-white"
+                >
                   Open Run Explorer
                 </Button>
               </Link>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Workflow */}
-      <section className="border-b bg-card/40">
-        <div className="mx-auto max-w-7xl px-6 py-14">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {workflowSteps.map((w) => (
-              <div key={w.step} className="space-y-1.5">
-                <span className="font-mono text-xs font-semibold text-primary">
-                  STEP {w.step}
-                </span>
-                <h2 className="font-heading text-lg font-semibold">
-                  {w.title}
-                </h2>
-                <p className="text-sm text-muted-foreground">{w.detail}</p>
+          <div className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
+              <Image
+                src="/images/adas-hero.jpg"
+                alt="Studio photograph of an ADAS test vehicle with lidar and radar sensor arcs"
+                width={1200}
+                height={800}
+                className="h-auto w-full object-cover"
+                priority
+              />
+              <div className="flex items-center justify-between border-t border-neutral-800 bg-neutral-950/90 px-4 py-2.5 font-mono text-[11px] text-neutral-400">
+                <span>SENSOR SUITE: RADAR + CAMERA</span>
+                <span className="text-emerald-400">● TIMEBASE VERIFIED</span>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Capabilities */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="mb-10 max-w-2xl space-y-2">
-          <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-            Core Capabilities
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Built as an analysis and evidence-consumption layer that complements
-            ADTF, CANoe, and existing validation toolchains.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {capabilities.map((cap) => (
-            <div
-              key={cap.title}
-              className="flex flex-col justify-between rounded-xl border bg-card p-6 transition-colors hover:border-primary/40"
-            >
-              <div className="space-y-2">
-                <h3 className="font-heading text-lg font-semibold">
-                  {cap.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {cap.description}
-                </p>
-              </div>
-              <div className="pt-5">
-                <Link
-                  href={cap.href}
-                  className="text-xs font-semibold text-primary hover:underline"
-                >
-                  {cap.cta} →
-                </Link>
-              </div>
+      {/* 4-Step Workflow Bar */}
+      <section className="border-b bg-card">
+        <div className="mx-auto grid max-w-7xl divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          {workflow.map((step) => (
+            <div key={step.num} className="space-y-1.5 px-6 py-8">
+              <span className="font-mono text-xs font-semibold text-primary">
+                {step.num}
+              </span>
+              <h2 className="font-heading text-base font-semibold">
+                {step.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {step.desc}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Trust Principles */}
-      <section className="border-t bg-muted/30">
-        <div className="mx-auto max-w-7xl px-6 py-16">
-          <h2 className="font-heading text-xl font-bold">
-            Engineering & Data-Integrity Principles
-          </h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {principles.map((p) => (
-              <div key={p.title} className="rounded-lg border bg-card p-5">
-                <h3 className="font-heading text-sm font-semibold">
-                  {p.title}
+      {/* Platform Modules */}
+      <section className="mx-auto max-w-7xl px-6 py-16">
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-primary">
+              Platform Architecture
+            </p>
+            <h2 className="mt-1 font-heading text-2xl font-bold tracking-tight sm:text-3xl">
+              Built for validation engineers
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-muted-foreground">
+            An analysis and evidence-consumption layer that complements ADTF,
+            CANoe, and existing validation toolchains.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {modules.map((m) => (
+            <Link
+              key={m.title}
+              href={m.href}
+              className="group flex flex-col justify-between rounded-xl border bg-card p-6 transition-colors hover:border-primary/50"
+            >
+              <div className="space-y-2.5">
+                <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground">
+                  {m.tag}
+                </span>
+                <h3 className="font-heading text-lg font-semibold group-hover:text-primary">
+                  {m.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">{p.text}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {m.desc}
+                </p>
+              </div>
+              <span className="pt-5 text-xs font-semibold text-primary">
+                {m.cta} →
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Data Integrity Guarantees */}
+      <section className="border-t bg-muted/30">
+        <div className="mx-auto max-w-7xl px-6 py-14">
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            Data-Integrity Guarantees
+          </p>
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            {guarantees.map((g) => (
+              <div key={g.title} className="rounded-lg border bg-card p-5">
+                <h3 className="font-heading text-sm font-semibold">{g.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {g.body}
+                </p>
               </div>
             ))}
           </div>
@@ -199,10 +221,10 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t py-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-muted-foreground">
-          <span>Clario — ADAS Validation Workbench</span>
-          <span>
-            Independent engineering analytics & evidence workspace
+          <span className="font-heading font-semibold text-foreground">
+            Clario
           </span>
+          <span>ADAS Validation Workbench • Independent Engineering Platform</span>
         </div>
       </footer>
     </div>
