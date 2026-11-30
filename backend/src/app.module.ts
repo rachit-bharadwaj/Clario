@@ -15,6 +15,9 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './modules/auth/guards/roles.guard.js';
 import { ImportsModule } from './modules/imports/imports.module.js';
+import { CampaignsModule } from './modules/campaigns/campaigns.module.js';
+import { FeaturesModule } from './modules/features/features.module.js';
+import { RunsModule } from './modules/runs/runs.module.js';
 import { StorageModule } from './storage/storage.module.js';
 
 @Module({
@@ -28,6 +31,9 @@ import { StorageModule } from './storage/storage.module.js';
     StorageModule,
     AuthModule,
     ImportsModule,
+    CampaignsModule,
+    FeaturesModule,
+    RunsModule,
   ],
   controllers: [AppController],
   providers: [
