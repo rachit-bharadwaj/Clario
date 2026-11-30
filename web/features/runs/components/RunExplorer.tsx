@@ -2,6 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { runService } from '../services/runService';
 import type { TestRun } from '../types/run.types';
 
@@ -32,38 +40,46 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-3">
-        <input
+      <div className="flex flex-wrap items-center gap-3">
+        <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search run ID or build..."
-          className="w-full max-w-xs rounded-md border bg-background px-3 py-2 text-sm"
+          className="w-full max-w-xs"
         />
-        <select
-          value={environment}
-          onChange={(e) => setEnvironment(e.target.value)}
-          className="rounded-md border bg-background px-3 py-2 text-sm"
+        <Select
+          value={environment || 'all'}
+          onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
         >
-          <option value="">All environments</option>
-          <option value="HIL">HIL</option>
-          <option value="SIL">SIL</option>
-          <option value="real_world">Real World</option>
-          <option value="proving_ground">Proving Ground</option>
-        </select>
-        <select
-          value={outcome}
-          onChange={(e) => setOutcome(e.target.value)}
-          className="rounded-md border bg-background px-3 py-2 text-sm"
+          <SelectTrigger className="w-44">
+            <SelectValue placeholder="All environments" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All environments</SelectItem>
+            <SelectItem value="HIL">HIL</SelectItem>
+            <SelectItem value="SIL">SIL</SelectItem>
+            <SelectItem value="real_world">Real World</SelectItem>
+            <SelectItem value="proving_ground">Proving Ground</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={outcome || 'all'}
+          onValueChange={(v) => setOutcome(v === 'all' || !v ? '' : v)}
         >
-          <option value="">All outcomes</option>
-          <option value="passed">Passed</option>
-          <option value="failed">Failed</option>
-          <option value="blocked">Blocked</option>
-          <option value="inconclusive">Inconclusive</option>
-          <option value="not_evaluated">Not Evaluated</option>
-          <option value="unknown">Unknown</option>
-        </select>
+          <SelectTrigger className="w-44">
+            <SelectValue placeholder="All outcomes" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All outcomes</SelectItem>
+            <SelectItem value="passed">Passed</SelectItem>
+            <SelectItem value="failed">Failed</SelectItem>
+            <SelectItem value="blocked">Blocked</SelectItem>
+            <SelectItem value="inconclusive">Inconclusive</SelectItem>
+            <SelectItem value="not_evaluated">Not Evaluated</SelectItem>
+            <SelectItem value="unknown">Unknown</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {isLoading && (

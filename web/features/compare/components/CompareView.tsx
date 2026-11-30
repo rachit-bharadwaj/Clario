@@ -2,6 +2,14 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { apiClient } from '@/shared/lib/axios';
 
 interface CompareGroup {
@@ -46,30 +54,34 @@ export function CompareView() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleCompare} className="flex flex-wrap gap-3">
-        <input
+      <form onSubmit={handleCompare} className="flex flex-wrap items-center gap-3">
+        <Input
           value={baselineBuild}
           onChange={(e) => setBaselineBuild(e.target.value)}
           placeholder="Baseline build (e.g. SW-2026.46.0)"
-          className="rounded-md border bg-background px-3 py-2 text-sm"
+          className="w-60"
         />
-        <input
+        <Input
           value={targetBuild}
           onChange={(e) => setTargetBuild(e.target.value)}
           placeholder="Target build (e.g. SW-2026.47.1)"
-          className="rounded-md border bg-background px-3 py-2 text-sm"
+          className="w-60"
         />
-        <select
-          value={environment}
-          onChange={(e) => setEnvironment(e.target.value)}
-          className="rounded-md border bg-background px-3 py-2 text-sm"
+        <Select
+          value={environment || 'all'}
+          onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
         >
-          <option value="">All environments</option>
-          <option value="HIL">HIL</option>
-          <option value="SIL">SIL</option>
-          <option value="real_world">Real World</option>
-          <option value="proving_ground">Proving Ground</option>
-        </select>
+          <SelectTrigger className="w-44">
+            <SelectValue placeholder="All environments" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All environments</SelectItem>
+            <SelectItem value="HIL">HIL</SelectItem>
+            <SelectItem value="SIL">SIL</SelectItem>
+            <SelectItem value="real_world">Real World</SelectItem>
+            <SelectItem value="proving_ground">Proving Ground</SelectItem>
+          </SelectContent>
+        </Select>
         <Button type="submit" disabled={isLoading}>
           {isLoading ? 'Comparing...' : 'Compare'}
         </Button>
