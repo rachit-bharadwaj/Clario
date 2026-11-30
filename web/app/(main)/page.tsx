@@ -84,8 +84,8 @@ export default function Home() {
     <div className="flex flex-col">
       {/* Hero */}
       <section className="border-b bg-gradient-to-b from-muted/30 to-background">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:py-24">
-          <div className="space-y-6 lg:col-span-6">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 py-12 lg:grid-cols-12 lg:py-16">
+          <div className="space-y-6 lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               ADAS Validation Workbench • BSM • CWA • LDP • CMSR
@@ -115,14 +115,14 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
+          <div className="lg:col-span-7">
+            <div className="relative [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
               <Image
                 src="/images/adas-workbench-light.jpg"
                 alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
-                width={1200}
-                height={800}
-                className="h-auto w-full object-cover"
+                width={1400}
+                height={950}
+                className="h-auto w-full scale-105 object-cover"
                 priority
               />
             </div>
