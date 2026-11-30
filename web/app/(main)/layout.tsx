@@ -1,16 +1,16 @@
-import Link from 'next/link';
-import { UserMenu } from '@/features/auth';
+import Link from "next/link";
+import { UserMenu } from "@/features/auth";
 
 const navItems = [
-  { href: '/', label: 'Workspace' },
-  { href: '/campaigns', label: 'Campaigns' },
-  { href: '/runs', label: 'Test Runs' },
-  { href: '/compare', label: 'Compare' },
-  { href: '/data-chain', label: 'Data Chain' },
-  { href: '/admin', label: 'Admin' },
+  { href: "/", label: "Workspace" },
+  { href: "/campaigns", label: "Campaigns" },
+  { href: "/runs", label: "Test Runs" },
+  { href: "/compare", label: "Compare" },
+  { href: "/data-chain", label: "Data Chain" },
+  { href: "/admin", label: "Admin" },
 ];
 
-export default function MainLayout({ children }: LayoutProps<'/'>) {
+export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b bg-card">
@@ -34,6 +34,9 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
           <UserMenu />
         </div>
       </header>
+      <div className="relative h-0.5 w-full overflow-hidden bg-border/60">
+        <div className="animate-clario-sweep h-full w-1/4 bg-gradient-to-r from-transparent via-primary to-transparent" />
+      </div>
       {children}
     </div>
   );
