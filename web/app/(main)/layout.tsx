@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { UserMenu } from '@/features/auth';
 
 const navItems = [
   { href: '/', label: 'Workspace' },
@@ -30,12 +31,7 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
               ))}
             </nav>
           </div>
-          <Link
-            href="/login"
-            className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-accent"
-          >
-            Sign In
-          </Link>
+          <UserMenu />
         </div>
       </header>
       {children}
