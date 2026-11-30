@@ -18,6 +18,10 @@ import { ImportsModule } from './modules/imports/imports.module.js';
 import { CampaignsModule } from './modules/campaigns/campaigns.module.js';
 import { FeaturesModule } from './modules/features/features.module.js';
 import { RunsModule } from './modules/runs/runs.module.js';
+import { SignalsModule } from './modules/signals/signals.module.js';
+import { EventsModule } from './modules/events/events.module.js';
+import { AnnotationsModule } from './modules/annotations/annotations.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { StorageModule } from './storage/storage.module.js';
 
 @Module({
@@ -34,6 +38,10 @@ import { StorageModule } from './storage/storage.module.js';
     CampaignsModule,
     FeaturesModule,
     RunsModule,
+    SignalsModule,
+    EventsModule,
+    AnnotationsModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [
