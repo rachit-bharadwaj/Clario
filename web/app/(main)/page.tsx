@@ -116,23 +116,15 @@ export default function Home() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border bg-card p-2 shadow-lg">
-              <div className="relative overflow-hidden rounded-xl">
-                <Image
-                  src="/images/adas-workbench-hero.jpg"
-                  alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
-                  width={1200}
-                  height={800}
-                  className="h-auto w-full object-cover"
-                  priority
-                />
-              </div>
-              <div className="flex items-center justify-between px-3 py-2 font-mono text-[11px] text-muted-foreground">
-                <span>SENSOR SUITE: RADAR + CAMERA</span>
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  ● TIMEBASE VERIFIED
-                </span>
-              </div>
+            <div className="relative [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
+              <Image
+                src="/images/adas-workbench-light.jpg"
+                alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
+                width={1200}
+                height={800}
+                className="h-auto w-full object-cover"
+                priority
+              />
             </div>
           </div>
         </div>
