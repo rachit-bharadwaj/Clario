@@ -121,7 +121,7 @@ export default function Home() {
           <div className="lg:col-span-6">
             <div className="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
               <Image
-                src="/images/adas-hero.jpg"
+                src="/images/adas-workbench-hero.jpg"
                 alt="Studio photograph of an ADAS test vehicle with lidar and radar sensor arcs"
                 width={1200}
                 height={800}
