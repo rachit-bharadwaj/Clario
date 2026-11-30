@@ -24,6 +24,8 @@ import { AnnotationsModule } from './modules/annotations/annotations.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { DataChainModule } from './modules/data-chain/data-chain.module.js';
 import { CompareModule } from './modules/compare/compare.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
+import { SavedFiltersModule } from './modules/saved-filters/saved-filters.module.js';
 import { StorageModule } from './storage/storage.module.js';
 
 @Module({
@@ -46,6 +48,8 @@ import { StorageModule } from './storage/storage.module.js';
     ReportsModule,
     DataChainModule,
     CompareModule,
+    AdminModule,
+    SavedFiltersModule,
   ],
   controllers: [AppController],
   providers: [
