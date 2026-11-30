@@ -1,3 +1,44 @@
-export default function MainLayout({ children }: LayoutProps<"/">) {
-  return <>{children}</>;
+import Link from 'next/link';
+
+const navItems = [
+  { href: '/', label: 'Workspace' },
+  { href: '/campaigns', label: 'Campaigns' },
+  { href: '/runs', label: 'Test Runs' },
+  { href: '/compare', label: 'Compare' },
+  { href: '/data-chain', label: 'Data Chain' },
+  { href: '/admin', label: 'Admin' },
+];
+
+export default function MainLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+          <div className="flex items-center gap-8">
+            <Link href="/" className="font-heading text-lg font-bold">
+              Clario
+            </Link>
+            <nav className="flex flex-wrap items-center gap-4 text-sm">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <Link
+            href="/login"
+            className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-accent"
+          >
+            Sign In
+          </Link>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
 }
