@@ -1,10 +1,45 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import {
+  appConfig,
+  authConfig,
+  databaseConfig,
+  storageConfig,
+} from './config/configuration.js';
+import { MongoModule } from './database/mongo/mongo.module.js';
+import { DrizzleModule } from './database/postgres/drizzle.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from './modules/auth/guards/roles.guard.js';
+import { ImportsModule } from './modules/imports/imports.module.js';
+import { StorageModule } from './storage/storage.module.js';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [appConfig, databaseConfig, authConfig, storageConfig],
+    }),
+    DrizzleModule,
+    MongoModule,
+    StorageModule,
+    AuthModule,
+    ImportsModule,
+  ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
 export class AppModule {}

@@ -1,0 +1,77 @@
+# Docker Compose for Clario local development
+# Services: PostgreSQL, MongoDB, MinIO (S3-compatible object storage)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: clario-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: clario
+      POSTGRES_USER: clario
+      POSTGRES_PASSWORD: clario
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clario -d clario"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:7
+    container_name: clario-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: clario
+      MONGO_INITDB_ROOT_PASSWORD: clario
+      MONGO_INITDB_DATABASE: clario
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    container_name: clario-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MinIO bucket initialization
+  minio-init:
+    image: minio/mc
+    container_name: clario-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin;
+      mc mb local/original-artifacts --ignore-existing;
+      mc mb local/derived-artifacts --ignore-existing;
+      mc mb local/signal-data --ignore-existing;
+      mc mb local/thumbnails --ignore-existing;
+      echo 'Buckets created successfully';
+      "
+
+volumes:
+  pgdata:
+  mongodata:
+  miniodata:
