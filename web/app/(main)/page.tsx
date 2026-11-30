@@ -121,7 +121,7 @@ export default function Home() {
             src="/images/adas-workbench-light.jpg"
             alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
             fill
-            className="scale-125 object-cover object-center"
+            className="object-cover object-center"
             priority
           />
         </div>
