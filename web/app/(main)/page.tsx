@@ -124,6 +124,7 @@ export default function Home() {
             className="object-cover object-center"
             priority
           />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background to-transparent" />
         </div>
       </section>
 
@@ -174,7 +175,7 @@ export default function Home() {
                 href={m.href}
                 className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
               >
-                <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] -translate-x-full bg-gradient-to-r from-transparent via-primary to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <span className="animate-border-sweep pointer-events-none absolute inset-x-0 top-0 h-[2px] w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent" />
                 <div className="space-y-2.5">
                   <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground">
                     {m.tag}
