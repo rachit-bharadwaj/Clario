@@ -83,9 +83,9 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="border-b bg-gradient-to-b from-muted/30 to-background">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 py-12 lg:grid-cols-12 lg:py-16">
-          <div className="space-y-6 lg:col-span-5">
+      <section className="relative overflow-hidden border-b bg-gradient-to-b from-muted/30 to-background">
+        <div className="mx-auto max-w-7xl px-6 py-16 lg:py-24">
+          <div className="relative z-10 max-w-lg space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               ADAS Validation Workbench • BSM • CWA • LDP • CMSR
@@ -114,19 +114,16 @@ export default function Home() {
               </Link>
             </div>
           </div>
+        </div>
 
-          <div className="lg:col-span-7">
-            <div className="relative [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
-              <Image
-                src="/images/adas-workbench-light.jpg"
-                alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
-                width={1400}
-                height={950}
-                className="h-auto w-full scale-105 object-cover"
-                priority
-              />
-            </div>
-          </div>
+        <div className="relative h-72 w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[58%] [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
+          <Image
+            src="/images/adas-workbench-light.jpg"
+            alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
+            fill
+            className="scale-125 object-cover object-center"
+            priority
+          />
         </div>
       </section>
 
