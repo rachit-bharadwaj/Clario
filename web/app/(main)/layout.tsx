@@ -2,7 +2,6 @@ import Link from "next/link";
 import { UserMenu } from "@/features/auth";
 
 const navItems = [
-  { href: "/", label: "Workspace" },
   { href: "/campaigns", label: "Campaigns" },
   { href: "/runs", label: "Test Runs" },
   { href: "/compare", label: "Compare" },
