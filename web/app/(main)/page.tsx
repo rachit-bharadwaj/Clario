@@ -82,34 +82,22 @@ const guarantees = [
 export default function Home() {
   return (
     <div className="flex flex-col">
-      {/* Studio Hero */}
-      <section className="relative overflow-hidden border-b bg-neutral-950 text-neutral-50">
-        <div className="absolute inset-y-0 right-0 w-full lg:w-[68%]">
-          <Image
-            src="/images/adas-workbench-hero.jpg"
-            alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
-            fill
-            className="object-cover object-right opacity-90"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/75 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/60 via-transparent to-neutral-950/30" />
-        </div>
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-24 lg:grid-cols-12 lg:py-32">
-          <div className="z-10 space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/90 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-neutral-300 backdrop-blur-md">
+      {/* Hero */}
+      <section className="border-b bg-gradient-to-b from-muted/30 to-background">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:py-24">
+          <div className="space-y-6 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               ADAS Validation Workbench • BSM • CWA • LDP • CMSR
             </div>
 
-            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+            <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
               Traceable ADAS validation, from{' '}
               <span className="text-primary">campaign</span> to{' '}
               <span className="text-primary">signal</span>.
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-neutral-300">
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
               Clario unifies test-run metadata, source-evaluated metrics, event
               timelines, and signal traces into one disciplined engineering
               workspace across Real-World, HIL, SIL, and Proving-Ground testing.
@@ -120,44 +108,30 @@ export default function Home() {
                 <Button size="lg">Explore Campaigns →</Button>
               </Link>
               <Link href="/runs">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-neutral-700 bg-neutral-950/60 text-neutral-100 backdrop-blur-md hover:bg-neutral-900 hover:text-white"
-                >
+                <Button size="lg" variant="outline">
                   Open Run Explorer
                 </Button>
               </Link>
             </div>
           </div>
 
-          <div className="hidden lg:col-span-6 lg:flex lg:flex-col lg:items-end lg:justify-between lg:gap-24">
-            <div className="w-64 rounded-xl border border-white/15 bg-neutral-950/70 p-3.5 text-xs backdrop-blur-md">
-              <div className="flex items-center justify-between text-neutral-300">
-                <span className="font-mono text-[11px] font-semibold">
-                  RUN CONTEXT
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-2xl border bg-card p-2 shadow-lg">
+              <div className="relative overflow-hidden rounded-xl">
+                <Image
+                  src="/images/adas-workbench-hero.jpg"
+                  alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
+                  width={1200}
+                  height={800}
+                  className="h-auto w-full object-cover"
+                  priority
+                />
+              </div>
+              <div className="flex items-center justify-between px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                <span>SENSOR SUITE: RADAR + CAMERA</span>
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  ● TIMEBASE VERIFIED
                 </span>
-                <span className="text-emerald-400">● Verified</span>
-              </div>
-              <div className="mt-2 space-y-1 font-mono text-[11px] text-neutral-400">
-                <div className="flex justify-between">
-                  <span>Environment</span>
-                  <span className="text-neutral-200">Proving Ground</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Sensors</span>
-                  <span className="text-neutral-200">Radar + Camera</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="w-72 rounded-xl border border-white/15 bg-neutral-950/70 p-3.5 text-xs backdrop-blur-md">
-              <div className="flex items-center justify-between font-mono text-[11px] text-neutral-300">
-                <span>SIGNAL & EVENT SYNC</span>
-                <span className="text-primary">t = 14.20s</span>
-              </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-800">
-                <div className="h-full w-2/3 rounded-full bg-primary" />
               </div>
             </div>
           </div>
