@@ -173,9 +173,9 @@ export default function Home() {
             <ScrollReveal key={m.title} delayMs={idx * 80}>
               <Link
                 href={m.href}
-                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+                className="card-perimeter-beam group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
               >
-                <span className="animate-border-sweep pointer-events-none absolute inset-x-0 top-0 h-[2px] w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent" />
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent transition-opacity duration-200 group-hover:opacity-0" />
                 <div className="space-y-2.5">
                   <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground">
                     {m.tag}
