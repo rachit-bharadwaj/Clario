@@ -136,8 +136,13 @@ export function CompareView() {
                     />
                   </div>
                   {isLoadingBuilds ? (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">
-                      Loading options...
+                    <div className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground">
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                      Loading builds...
+                    </div>
+                  ) : filtered.length === 0 ? (
+                    <div className="px-3 py-2.5 text-xs text-muted-foreground">
+                      No builds found
                     </div>
                   ) : (
                     filtered.map((b) => (
