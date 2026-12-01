@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import * as XLSX from 'xlsx';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { useEffect, useState } from "react";
+import * as XLSX from "xlsx";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { apiClient } from '@/shared/lib/axios';
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { apiClient } from "@/shared/lib/axios";
 
 interface ImportJob {
   id: string;
@@ -36,9 +36,9 @@ export function ImportManager() {
   function loadJobs() {
     setIsLoading(true);
     apiClient
-      .get<{ data: ImportJob[] }>('/imports')
+      .get<{ data: ImportJob[] }>("/imports")
       .then((res) => setJobs(res.data.data))
-      .catch((err) => setError(err?.message || 'Failed to load import jobs'))
+      .catch((err) => setError(err?.message || "Failed to load import jobs"))
       .finally(() => setIsLoading(false));
   }
 
@@ -54,17 +54,20 @@ export function ImportManager() {
     setError(null);
     try {
       const formData = new FormData();
-      formData.append('manifest', file);
-      await apiClient.post('/imports', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      formData.append("manifest", file);
+      await apiClient.post("/imports", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       setMessage(`Package "${file.name}" uploaded and queued for processing.`);
       setFile(null);
       loadJobs();
     } catch (err: unknown) {
+      const e = err as {
+        message?: string;
+        response?: { status?: number; data?: { error?: { message?: string } } };
+      };
       const msg =
-        (err as { response?: { data?: { error?: { message?: string } } } })
-          ?.response?.data?.error?.message || 'Upload failed (Engineer/Admin role required)';
+        e?.response?.data?.error?.message || e?.message || "Upload failed";
       setError(msg);
     } finally {
       setIsUploading(false);
@@ -78,49 +81,49 @@ export function ImportManager() {
 
   function handleDownloadSample() {
     const sample = {
-      schemaVersion: '1.0',
+      schemaVersion: "1.0",
       packageId: `sample-campaign-${Date.now()}`,
       createdAt: new Date().toISOString(),
       source: {
-        system: 'example-exporter',
-        toolVersion: '0.1.0',
+        system: "example-exporter",
+        toolVersion: "0.1.0",
         isSynthetic: true,
       },
-      campaign: 'campaign.json',
+      campaign: "campaign.json",
       runs: [
         {
-          runId: 'SYN-RUN-0001',
-          metadata: 'runs/SYN-RUN-0001/run.json',
-          metrics: 'runs/SYN-RUN-0001/metrics.json',
-          events: 'runs/SYN-RUN-0001/events.csv',
-          signals: ['runs/SYN-RUN-0001/signals/signals.csv'],
-          artifacts: ['runs/SYN-RUN-0001/artifacts/front_camera.mp4'],
+          runId: "SYN-RUN-0001",
+          metadata: "runs/SYN-RUN-0001/run.json",
+          metrics: "runs/SYN-RUN-0001/metrics.json",
+          events: "runs/SYN-RUN-0001/events.csv",
+          signals: ["runs/SYN-RUN-0001/signals/signals.csv"],
+          artifacts: ["runs/SYN-RUN-0001/artifacts/front_camera.mp4"],
         },
       ],
       checksums: [],
     };
     const blob = new Blob([JSON.stringify(sample, null, 2)], {
-      type: 'application/json',
+      type: "application/json",
     });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'sample-manifest.json';
+    a.download = "sample-manifest.json";
     a.click();
     URL.revokeObjectURL(url);
   }
 
   function handleDownloadSampleCsv() {
     const csv = [
-      'runId,campaignId,featureCode,environment,softwareBuild,sourceOutcome',
-      'SYN-RUN-CSV-001,CAMP-2026-01,BSM,HIL,SW-2026.47.1,passed',
-      'SYN-RUN-CSV-002,CAMP-2026-01,CWA,SIL,SW-2026.47.1,failed',
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+      "runId,campaignId,featureCode,environment,softwareBuild,sourceOutcome",
+      "SYN-RUN-CSV-001,CAMP-2026-01,BSM,HIL,SW-2026.47.1,passed",
+      "SYN-RUN-CSV-002,CAMP-2026-01,CWA,SIL,SW-2026.47.1,failed",
+    ].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'sample-runs.csv';
+    a.download = "sample-runs.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -128,26 +131,26 @@ export function ImportManager() {
   function handleDownloadSampleXlsx() {
     const rows = [
       {
-        runId: 'SYN-RUN-XLSX-001',
-        campaignId: 'CAMP-2026-01',
-        featureCode: 'BSM',
-        environment: 'HIL',
-        softwareBuild: 'SW-2026.47.1',
-        sourceOutcome: 'passed',
+        runId: "SYN-RUN-XLSX-001",
+        campaignId: "CAMP-2026-01",
+        featureCode: "BSM",
+        environment: "HIL",
+        softwareBuild: "SW-2026.47.1",
+        sourceOutcome: "passed",
       },
       {
-        runId: 'SYN-RUN-XLSX-002',
-        campaignId: 'CAMP-2026-01',
-        featureCode: 'CWA',
-        environment: 'SIL',
-        softwareBuild: 'SW-2026.47.1',
-        sourceOutcome: 'failed',
+        runId: "SYN-RUN-XLSX-002",
+        campaignId: "CAMP-2026-01",
+        featureCode: "CWA",
+        environment: "SIL",
+        softwareBuild: "SW-2026.47.1",
+        sourceOutcome: "failed",
       },
     ];
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Runs');
-    XLSX.writeFile(wb, 'sample-runs.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, "Runs");
+    XLSX.writeFile(wb, "sample-runs.xlsx");
   }
 
   return (
@@ -168,14 +171,14 @@ export function ImportManager() {
           />
         </div>
         <Button type="submit" disabled={!file || isUploading}>
-          {isUploading ? 'Uploading...' : 'Upload Package'}
+          {isUploading ? "Uploading..." : "Upload Package"}
         </Button>
         <Select
           value=""
           onValueChange={(v) => {
-            if (v === 'json') handleDownloadSample();
-            if (v === 'csv') handleDownloadSampleCsv();
-            if (v === 'xlsx') handleDownloadSampleXlsx();
+            if (v === "json") handleDownloadSample();
+            if (v === "csv") handleDownloadSampleCsv();
+            if (v === "xlsx") handleDownloadSampleXlsx();
           }}
         >
           <SelectTrigger className="w-48">
@@ -227,7 +230,9 @@ export function ImportManager() {
             <tbody className="divide-y">
               {jobs.map((job) => (
                 <tr key={job.id}>
-                  <td className="px-4 py-3 font-mono text-xs">{job.packageId}</td>
+                  <td className="px-4 py-3 font-mono text-xs">
+                    {job.packageId}
+                  </td>
                   <td className="px-4 py-3">{job.schemaVersion}</td>
                   <td className="px-4 py-3">
                     <span className="rounded bg-secondary px-2 py-0.5 text-xs">
@@ -239,7 +244,7 @@ export function ImportManager() {
                     {new Date(job.createdAt).toLocaleString()}
                   </td>
                   <td className="px-4 py-3">
-                    {job.state === 'failed' && (
+                    {job.state === "failed" && (
                       <Button
                         size="sm"
                         variant="outline"
