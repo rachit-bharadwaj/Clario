@@ -231,7 +231,7 @@ export function CompareView() {
 
       {!isLoading && !result && (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card/30 p-8 text-center">
-          <div className="relative w-full max-w-md [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
+          <div className="relative w-full max-w-2xl [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
             <Image
               src="/images/compare-empty.jpg"
               alt="Side-by-side ADAS software build comparison illustration"
