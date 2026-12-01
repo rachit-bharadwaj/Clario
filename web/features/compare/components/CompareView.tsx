@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
   SelectContent,
@@ -218,6 +219,27 @@ export function CompareView() {
           {isLoading ? 'Comparing...' : 'Compare'}
         </Button>
       </form>
+
+      {isLoading && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {selectedBuilds.map((_, i) => (
+            <Skeleton key={i} className="h-52 w-full rounded-lg" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && !result && (
+        <div className="rounded-lg border border-dashed bg-card/50 p-10 text-center">
+          <h3 className="font-heading text-base font-semibold">
+            Ready to compare software builds
+          </h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            Select two or more software builds and an optional environment
+            filter above, then click <strong>Compare</strong> to inspect pass
+            rates, outcome breakdowns, and compatibility warnings.
+          </p>
+        </div>
+      )}
 
       {result && (
         <div className="space-y-4">
