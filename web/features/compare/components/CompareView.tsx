@@ -246,7 +246,7 @@ export function CompareView() {
                   key={label}
                   className={
                     isBetter
-                      ? 'card-perimeter-beam-emerald space-y-4 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.03] p-5'
+                      ? 'card-perimeter-beam-emerald space-y-4 rounded-lg border bg-card p-5'
                       : 'space-y-4 rounded-lg border bg-card p-5'
                   }
                 >
