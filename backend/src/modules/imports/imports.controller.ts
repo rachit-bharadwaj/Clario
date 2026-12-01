@@ -65,6 +65,7 @@ export class ImportsController {
       file.buffer,
       user.id,
       dto.workspaceId,
+      file.originalname,
     );
   }
 

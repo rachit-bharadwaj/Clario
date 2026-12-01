@@ -102,6 +102,21 @@ export function ImportManager() {
     URL.revokeObjectURL(url);
   }
 
+  function handleDownloadSampleCsv() {
+    const csv = [
+      'runId,campaignId,featureCode,environment,softwareBuild,sourceOutcome',
+      'SYN-RUN-CSV-001,CAMP-2026-01,BSM,HIL,SW-2026.47.1,passed',
+      'SYN-RUN-CSV-002,CAMP-2026-01,CWA,SIL,SW-2026.47.1,failed',
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample-runs.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-6">
       <form
@@ -110,11 +125,11 @@ export function ImportManager() {
       >
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-medium text-muted-foreground">
-            Package Manifest (JSON)
+            Package Manifest (JSON or CSV)
           </label>
           <Input
             type="file"
-            accept=".json,application/json"
+            accept=".json,.csv,application/json,text/csv"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="w-72"
           />
@@ -123,7 +138,10 @@ export function ImportManager() {
           {isUploading ? 'Uploading...' : 'Upload Package'}
         </Button>
         <Button type="button" variant="outline" onClick={handleDownloadSample}>
-          Download Sample Manifest
+          Sample JSON
+        </Button>
+        <Button type="button" variant="outline" onClick={handleDownloadSampleCsv}>
+          Sample CSV
         </Button>
       </form>
 

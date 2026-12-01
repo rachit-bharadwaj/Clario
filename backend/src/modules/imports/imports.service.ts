@@ -82,6 +82,7 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     manifestBuffer: Buffer,
     userId: string,
     workspaceId?: string,
+    filename = 'manifest.json',
   ) {
     const packageChecksum = createHash('sha256')
       .update(manifestBuffer)
@@ -103,13 +104,48 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     }
 
     let rawJson: unknown;
-    try {
-      rawJson = JSON.parse(manifestBuffer.toString('utf-8'));
-    } catch {
-      throw new BadRequestException({
-        code: 'INVALID_MANIFEST',
-        message: 'Manifest file is not valid JSON',
+    if (filename.toLowerCase().endsWith('.csv')) {
+      const lines = manifestBuffer
+        .toString('utf-8')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length < 2) {
+        throw new BadRequestException({
+          code: 'INVALID_MANIFEST',
+          message: 'CSV file must contain a header row and at least one run row',
+        });
+      }
+      const headers = lines[0].split(',').map((h) => h.trim());
+      const runs = lines.slice(1).map((line, idx) => {
+        const cols = line.split(',').map((c) => c.trim());
+        const row: Record<string, string> = {};
+        headers.forEach((h, i) => {
+          row[h] = cols[i] ?? '';
+        });
+        return {
+          runId: row.runId || `CSV-RUN-${idx + 1}`,
+          metadata: `csv-row-${idx + 1}`,
+        };
       });
+      rawJson = {
+        schemaVersion: '1.0',
+        packageId: `csv-import-${packageChecksum.slice(0, 8)}`,
+        createdAt: new Date().toISOString(),
+        source: { system: 'csv-upload', isSynthetic: false },
+        campaign: 'csv-campaign',
+        runs,
+        checksums: [],
+      };
+    } else {
+      try {
+        rawJson = JSON.parse(manifestBuffer.toString('utf-8'));
+      } catch {
+        throw new BadRequestException({
+          code: 'INVALID_MANIFEST',
+          message: 'Manifest file is not valid JSON or CSV',
+        });
+      }
     }
 
     const parsed = packageManifestSchema.safeParse(rawJson);
