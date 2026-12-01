@@ -8,6 +8,7 @@ const navItems = [
   { href: "/runs", label: "Test Runs" },
   { href: "/compare", label: "Compare" },
   { href: "/data-chain", label: "Data Chain" },
+  { href: "/imports", label: "Imports" },
   { href: "/admin", label: "Admin" },
 ];
 
