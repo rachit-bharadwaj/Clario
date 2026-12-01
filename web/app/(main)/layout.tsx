@@ -1,7 +1,7 @@
+import { UserMenu } from "@/features/auth";
+import { icons } from "@/public/icons";
 import Image from "next/image";
 import Link from "next/link";
-import { UserMenu } from "@/features/auth";
-import { brandIcons } from "@/public/icons";
 
 const navItems = [
   { href: "/campaigns", label: "Campaigns" },
@@ -17,8 +17,16 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-50 border-b bg-card/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
           <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2 font-heading text-lg font-bold">
-              <Image src={brandIcons.clarioLogo} alt="Clario" width={26} height={26} />
+            <Link
+              href="/"
+              className="flex items-center gap-2 font-heading text-lg font-bold"
+            >
+              <Image
+                src={icons.clarioLogo}
+                alt="Clario"
+                width={26}
+                height={26}
+              />
               Clario
             </Link>
             <nav className="flex flex-wrap items-center gap-4 text-sm">

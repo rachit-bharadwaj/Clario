@@ -1,5 +1,6 @@
-import clarioLogo from "./clario-logo.svg";
 import github from "./brands/github.svg";
 import google from "./brands/google.svg";
+import clarioLogo from "./common/clario-logo.svg";
 
-export const brandIcons = { github, google, clarioLogo };
+export const icons = { clarioLogo };
+export const brandIcons = { github, google };
