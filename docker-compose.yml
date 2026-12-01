@@ -37,7 +37,7 @@ services:
       retries: 5
 
   minio:
-    image: minio/minio
+    image: quay.io/minio/minio
     container_name: clario-minio
     ports:
       - "9000:9000"
@@ -56,7 +56,7 @@ services:
 
   # MinIO bucket initialization
   minio-init:
-    image: minio/mc
+    image: quay.io/minio/mc
     container_name: clario-minio-init
     depends_on:
       minio:
