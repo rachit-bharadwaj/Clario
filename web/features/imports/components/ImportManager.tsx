@@ -1,0 +1,161 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { apiClient } from '@/shared/lib/axios';
+
+interface ImportJob {
+  id: string;
+  packageId: string;
+  schemaVersion: string;
+  state: string;
+  acceptedRunsCount: number;
+  rejectedFilesCount: number;
+  warningsCount: number;
+  createdAt: string;
+}
+
+export function ImportManager() {
+  const [jobs, setJobs] = useState<ImportJob[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function loadJobs() {
+    setIsLoading(true);
+    apiClient
+      .get<{ data: ImportJob[] }>('/imports')
+      .then((res) => setJobs(res.data.data))
+      .catch((err) => setError(err?.message || 'Failed to load import jobs'))
+      .finally(() => setIsLoading(false));
+  }
+
+  useEffect(() => {
+    loadJobs();
+  }, []);
+
+  async function handleUpload(e: React.FormEvent) {
+    e.preventDefault();
+    if (!file) return;
+    setIsUploading(true);
+    setMessage(null);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append('manifest', file);
+      await apiClient.post('/imports', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setMessage(`Package "${file.name}" uploaded and queued for processing.`);
+      setFile(null);
+      loadJobs();
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })
+          ?.response?.data?.error?.message || 'Upload failed (Engineer/Admin role required)';
+      setError(msg);
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  async function handleRetry(id: string) {
+    await apiClient.post(`/imports/${id}/retry`);
+    loadJobs();
+  }
+
+  return (
+    <div className="space-y-6">
+      <form
+        onSubmit={handleUpload}
+        className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-5"
+      >
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-medium text-muted-foreground">
+            Package Manifest (JSON)
+          </label>
+          <Input
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className="w-72"
+          />
+        </div>
+        <Button type="submit" disabled={!file || isUploading}>
+          {isUploading ? 'Uploading...' : 'Upload Package'}
+        </Button>
+      </form>
+
+      {message && (
+        <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      {isLoading ? (
+        <div className="space-y-2 rounded-lg border p-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-10 w-full" />
+          ))}
+        </div>
+      ) : jobs.length === 0 ? (
+        <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+          No import jobs yet. Upload a <code>manifest.json</code> above to
+          ingest a validation package.
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3">Package ID</th>
+                <th className="px-4 py-3">Schema</th>
+                <th className="px-4 py-3">State</th>
+                <th className="px-4 py-3">Accepted Runs</th>
+                <th className="px-4 py-3">Created</th>
+                <th className="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {jobs.map((job) => (
+                <tr key={job.id}>
+                  <td className="px-4 py-3 font-mono text-xs">{job.packageId}</td>
+                  <td className="px-4 py-3">{job.schemaVersion}</td>
+                  <td className="px-4 py-3">
+                    <span className="rounded bg-secondary px-2 py-0.5 text-xs">
+                      {job.state}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{job.acceptedRunsCount}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    {new Date(job.createdAt).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-3">
+                    {job.state === 'failed' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleRetry(job.id)}
+                      >
+                        Retry
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
