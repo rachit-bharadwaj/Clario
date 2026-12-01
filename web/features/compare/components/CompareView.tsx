@@ -27,9 +27,9 @@ interface CompareResult {
   scope: { environment: string };
   comparable: boolean;
   warnings: string[];
+  bestBuilds: string[];
   passRateDelta: number | null;
-  baseline: CompareGroup;
-  target: CompareGroup;
+  groups: CompareGroup[];
 }
 
 const ENV_OPTIONS = [
@@ -43,11 +43,9 @@ const ENV_OPTIONS = [
 export function CompareView() {
   const [builds, setBuilds] = useState<string[]>([]);
   const [isLoadingBuilds, setIsLoadingBuilds] = useState(true);
-  const [baseSearch, setBaseSearch] = useState('');
-  const [targetSearch, setTargetSearch] = useState('');
+  const [selectedBuilds, setSelectedBuilds] = useState<string[]>(['', '']);
+  const [searchTerms, setSearchTerms] = useState<Record<number, string>>({});
   const [envSearch, setEnvSearch] = useState('');
-  const [baselineBuild, setBaselineBuild] = useState('');
-  const [targetBuild, setTargetBuild] = useState('');
   const [environment, setEnvironment] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -59,23 +57,35 @@ export function CompareView() {
       .then((res) => {
         setBuilds(res.data.data);
         if (res.data.data.length >= 2) {
-          setBaselineBuild(res.data.data[0]);
-          setTargetBuild(res.data.data[1]);
+          setSelectedBuilds([res.data.data[0], res.data.data[1]]);
         }
       })
       .catch(() => {})
       .finally(() => setIsLoadingBuilds(false));
   }, []);
 
+  function updateBuild(index: number, value: string) {
+    setSelectedBuilds((prev) => prev.map((b, i) => (i === index ? value : b)));
+  }
+
+  function addBuildSlot() {
+    setSelectedBuilds((prev) => [...prev, builds[0] ?? '']);
+  }
+
+  function removeBuildSlot(index: number) {
+    if (selectedBuilds.length <= 2) return;
+    setSelectedBuilds((prev) => prev.filter((_, i) => i !== index));
+  }
+
   async function handleCompare(e: React.FormEvent) {
     e.preventDefault();
-    if (!baselineBuild || !targetBuild) return;
+    const valid = selectedBuilds.filter(Boolean);
+    if (valid.length < 2) return;
     setIsLoading(true);
     try {
       const res = await apiClient.get<{ data: CompareResult }>('/compare', {
         params: {
-          baselineBuild,
-          targetBuild,
+          builds: valid.join(','),
           environment: environment || undefined,
         },
       });
@@ -85,100 +95,83 @@ export function CompareView() {
     }
   }
 
-  const baseOptions = builds.filter((b) =>
-    b.toLowerCase().includes(baseSearch.toLowerCase()),
-  );
-  const targetOptions = builds.filter((b) =>
-    b.toLowerCase().includes(targetSearch.toLowerCase()),
-  );
   const envOptions = ENV_OPTIONS.filter((o) =>
     o.label.toLowerCase().includes(envSearch.toLowerCase()),
   );
 
-  const betterSide =
-    result &&
-    result.baseline.passRate !== null &&
-    result.target.passRate !== null &&
-    result.baseline.passRate !== result.target.passRate
-      ? result.baseline.passRate > result.target.passRate
-        ? 'BASELINE'
-        : 'TARGET'
-      : null;
-
   return (
     <div className="space-y-6">
       <form onSubmit={handleCompare} className="flex flex-wrap items-center gap-3">
-        <Select
-          value={baselineBuild}
-          onValueChange={(v) => setBaselineBuild(v ?? '')}
-        >
-          <SelectTrigger className="w-52">
-            <SelectValue
-              placeholder={isLoadingBuilds ? 'Loading builds...' : 'Baseline build'}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <div className="p-1.5">
-              <Input
-                value={baseSearch}
-                onChange={(e) => setBaseSearch(e.target.value)}
-                onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Search baseline..."
-                className="h-8 text-xs"
-              />
+        {selectedBuilds.map((selected, idx) => {
+          const term = searchTerms[idx] ?? '';
+          const filtered = builds.filter((b) =>
+            b.toLowerCase().includes(term.toLowerCase()),
+          );
+          return (
+            <div key={idx} className="flex items-center gap-1">
+              <Select
+                value={selected}
+                onValueChange={(v) => updateBuild(idx, v ?? '')}
+              >
+                <SelectTrigger className="w-48">
+                  <SelectValue
+                    placeholder={
+                      isLoadingBuilds ? 'Loading builds...' : `Build ${idx + 1}`
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <div className="p-1.5">
+                    <Input
+                      value={term}
+                      onChange={(e) =>
+                        setSearchTerms((prev) => ({
+                          ...prev,
+                          [idx]: e.target.value,
+                        }))
+                      }
+                      onKeyDown={(e) => e.stopPropagation()}
+                      placeholder="Search build..."
+                      className="h-8 text-xs"
+                    />
+                  </div>
+                  {isLoadingBuilds ? (
+                    <div className="px-3 py-2 text-xs text-muted-foreground">
+                      Loading options...
+                    </div>
+                  ) : (
+                    filtered.map((b) => (
+                      <SelectItem key={`slot-${idx}-${b}`} value={b}>
+                        {b}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+              {selectedBuilds.length > 2 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeBuildSlot(idx)}
+                  aria-label="Remove build"
+                >
+                  ×
+                </Button>
+              )}
             </div>
-            {isLoadingBuilds ? (
-              <div className="px-3 py-2 text-xs text-muted-foreground">
-                Loading options...
-              </div>
-            ) : (
-              baseOptions.map((b) => (
-                <SelectItem key={`base-${b}`} value={b}>
-                  {b}
-                </SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
+          );
+        })}
 
-        <Select
-          value={targetBuild}
-          onValueChange={(v) => setTargetBuild(v ?? '')}
-        >
-          <SelectTrigger className="w-52">
-            <SelectValue
-              placeholder={isLoadingBuilds ? 'Loading builds...' : 'Target build'}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <div className="p-1.5">
-              <Input
-                value={targetSearch}
-                onChange={(e) => setTargetSearch(e.target.value)}
-                onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Search target..."
-                className="h-8 text-xs"
-              />
-            </div>
-            {isLoadingBuilds ? (
-              <div className="px-3 py-2 text-xs text-muted-foreground">
-                Loading options...
-              </div>
-            ) : (
-              targetOptions.map((b) => (
-                <SelectItem key={`target-${b}`} value={b}>
-                  {b}
-                </SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
+        <Button type="button" variant="outline" size="sm" onClick={addBuildSlot}>
+          + Add Build
+        </Button>
 
         <Select
           value={environment || 'all'}
           onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
         >
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-44">
             <SelectValue placeholder="All environments" />
           </SelectTrigger>
           <SelectContent>
@@ -201,7 +194,11 @@ export function CompareView() {
 
         <Button
           type="submit"
-          disabled={isLoading || isLoadingBuilds || !baselineBuild || !targetBuild}
+          disabled={
+            isLoading ||
+            isLoadingBuilds ||
+            selectedBuilds.filter(Boolean).length < 2
+          }
         >
           {isLoading ? 'Comparing...' : 'Compare'}
         </Button>
@@ -219,31 +216,12 @@ export function CompareView() {
             </div>
           )}
 
-          {result.passRateDelta !== null && (
-            <div className="rounded-lg border bg-card px-4 py-3 text-sm">
-              Pass Rate Delta ({result.target.build} vs {result.baseline.build}):{' '}
-              <span
-                className={
-                  result.passRateDelta >= 0
-                    ? 'font-semibold text-emerald-600'
-                    : 'font-semibold text-destructive'
-                }
-              >
-                {result.passRateDelta >= 0 ? '+' : ''}
-                {result.passRateDelta}%
-              </span>
-            </div>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              { label: 'BASELINE', data: result.baseline },
-              { label: 'TARGET', data: result.target },
-            ].map(({ label, data }) => {
-              const isBetter = betterSide === label;
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {result.groups.map((data, idx) => {
+              const isBetter = result.bestBuilds.includes(data.build);
               return (
                 <div
-                  key={label}
+                  key={`${data.build}-${idx}`}
                   className={
                     isBetter
                       ? 'card-perimeter-beam-emerald space-y-4 rounded-lg border bg-card p-5'
@@ -254,7 +232,7 @@ export function CompareView() {
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-mono text-[11px] text-muted-foreground">
-                          {label}
+                          BUILD {idx + 1}
                         </p>
                         {isBetter && (
                           <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">

@@ -37,17 +37,23 @@ export class CompareController {
   @Get()
   @ApiOperation({
     summary:
-      'Compare two software builds with population and environment compatibility checks',
+      'Compare two or more software builds with population and environment compatibility checks',
   })
-  @ApiQuery({ name: 'baselineBuild', required: true })
-  @ApiQuery({ name: 'targetBuild', required: true })
+  @ApiQuery({ name: 'builds', required: false, description: 'Comma-separated build names' })
+  @ApiQuery({ name: 'baselineBuild', required: false })
+  @ApiQuery({ name: 'targetBuild', required: false })
   @ApiQuery({ name: 'environment', required: false })
   @ApiResponse({ status: 200, description: 'Comparison result with warnings' })
   async compareBuilds(
-    @Query('baselineBuild') baselineBuild: string,
-    @Query('targetBuild') targetBuild: string,
+    @Query('builds') buildsParam?: string,
+    @Query('baselineBuild') baselineBuild?: string,
+    @Query('targetBuild') targetBuild?: string,
     @Query('environment') environment?: string,
   ) {
+    const buildList = buildsParam
+      ? buildsParam.split(',').map((b) => b.trim()).filter(Boolean)
+      : [baselineBuild, targetBuild].filter((b): b is string => Boolean(b));
+
     const getGroup = async (build: string) => {
       const conds = [eq(schema.testRuns.softwareBuild, build)];
       if (environment) {
@@ -93,10 +99,7 @@ export class CompareController {
       };
     };
 
-    const [baseline, target] = await Promise.all([
-      getGroup(baselineBuild),
-      getGroup(targetBuild),
-    ]);
+    const groups = await Promise.all(buildList.map((b) => getGroup(b)));
 
     const warnings: string[] = [];
     if (!environment) {
@@ -104,14 +107,29 @@ export class CompareController {
         'No environment filter specified; HIL, SIL, and real_world runs may be mixed.',
       );
     }
-    if (baseline.total === 0 || target.total === 0) {
+    if (groups.some((g) => g.total === 0)) {
       warnings.push(
-        'One or both builds have 0 matching runs; comparison is incomplete.',
+        'One or more builds have 0 matching runs; comparison is incomplete.',
       );
     }
 
+    const withRate = groups.filter((g) => g.passRate !== null);
+    const maxRate =
+      withRate.length > 0
+        ? Math.max(...withRate.map((g) => g.passRate as number))
+        : null;
+    const bestBuilds =
+      maxRate !== null && withRate.some((g) => g.passRate !== maxRate)
+        ? withRate.filter((g) => g.passRate === maxRate).map((g) => g.build)
+        : [];
+
+    const baseline = groups[0] ?? null;
+    const target = groups[1] ?? null;
     const passRateDelta =
-      baseline.passRate !== null && target.passRate !== null
+      baseline?.passRate !== null &&
+      baseline?.passRate !== undefined &&
+      target?.passRate !== null &&
+      target?.passRate !== undefined
         ? Number((target.passRate - baseline.passRate).toFixed(1))
         : null;
 
@@ -119,7 +137,9 @@ export class CompareController {
       scope: { environment: environment ?? 'all' },
       comparable: warnings.length === 0,
       warnings,
+      bestBuilds,
       passRateDelta,
+      groups,
       baseline,
       target,
     };
