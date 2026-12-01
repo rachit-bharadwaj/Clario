@@ -316,8 +316,93 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
         throw new Error('Manifest document not found in MongoDB');
       }
 
-      const raw = manifestDoc.rawManifest as { runs?: unknown[] };
-      const runCount = Array.isArray(raw.runs) ? raw.runs.length : 0;
+      const raw = manifestDoc.rawManifest as {
+        packageId?: string;
+        source?: { system?: string };
+        runs?: Array<{
+          runId: string;
+          featureCode?: string;
+          environment?: string;
+          softwareBuild?: string;
+          sourceOutcome?: string;
+        }>;
+      };
+      const runs = Array.isArray(raw.runs) ? raw.runs : [];
+
+      // 1. Ensure workspace exists
+      let [workspace] = await this.db
+        .select()
+        .from(schema.workspaces)
+        .limit(1);
+      if (!workspace) {
+        [workspace] = await this.db
+          .insert(schema.workspaces)
+          .values({ name: 'Default Workspace', slug: 'default' })
+          .returning();
+      }
+
+      // 2. Upsert campaign
+      const campaignExtId = raw.packageId || manifestDoc.packageId;
+      const [campaign] = await this.db
+        .insert(schema.campaigns)
+        .values({
+          externalId: campaignExtId,
+          workspaceId: workspace.id,
+          name: campaignExtId,
+          sourceSystem: raw.source?.system ?? 'import',
+        })
+        .onConflictDoUpdate({
+          target: schema.campaigns.externalId,
+          set: { updatedAt: new Date() },
+        })
+        .returning();
+
+      // 3. Upsert runs
+      for (const r of runs) {
+        const featureCode = (r.featureCode || 'BSM').toUpperCase();
+        const [feature] = await this.db
+          .insert(schema.adasFeatures)
+          .values({ code: featureCode, displayName: featureCode })
+          .onConflictDoUpdate({
+            target: schema.adasFeatures.code,
+            set: { code: featureCode },
+          })
+          .returning();
+
+        const validOutcomes = [
+          'passed',
+          'failed',
+          'blocked',
+          'inconclusive',
+          'not_evaluated',
+          'unknown',
+          'source_specific',
+        ] as const;
+        const outcome = validOutcomes.includes(
+          r.sourceOutcome as (typeof validOutcomes)[number],
+        )
+          ? (r.sourceOutcome as (typeof validOutcomes)[number])
+          : 'unknown';
+
+        await this.db
+          .insert(schema.testRuns)
+          .values({
+            runId: r.runId,
+            campaignId: campaign.id,
+            featureId: feature.id,
+            importJobId,
+            environment: r.environment || 'HIL',
+            softwareBuild: r.softwareBuild || null,
+            sourceOutcome: outcome,
+            sourceSystem: raw.source?.system ?? 'import',
+          })
+          .onConflictDoUpdate({
+            target: schema.testRuns.runId,
+            set: { sourceOutcome: outcome, updatedAt: new Date() },
+          });
+      }
+
+      const runCount = runs.length;
 
       await this.db
         .update(schema.importJobs)
