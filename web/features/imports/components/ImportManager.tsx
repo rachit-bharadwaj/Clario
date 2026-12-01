@@ -68,6 +68,40 @@ export function ImportManager() {
     loadJobs();
   }
 
+  function handleDownloadSample() {
+    const sample = {
+      schemaVersion: '1.0',
+      packageId: `sample-campaign-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      source: {
+        system: 'example-exporter',
+        toolVersion: '0.1.0',
+        isSynthetic: true,
+      },
+      campaign: 'campaign.json',
+      runs: [
+        {
+          runId: 'SYN-RUN-0001',
+          metadata: 'runs/SYN-RUN-0001/run.json',
+          metrics: 'runs/SYN-RUN-0001/metrics.json',
+          events: 'runs/SYN-RUN-0001/events.csv',
+          signals: ['runs/SYN-RUN-0001/signals/signals.csv'],
+          artifacts: ['runs/SYN-RUN-0001/artifacts/front_camera.mp4'],
+        },
+      ],
+      checksums: [],
+    };
+    const blob = new Blob([JSON.stringify(sample, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample-manifest.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-6">
       <form
@@ -87,6 +121,9 @@ export function ImportManager() {
         </div>
         <Button type="submit" disabled={!file || isUploading}>
           {isUploading ? 'Uploading...' : 'Upload Package'}
+        </Button>
+        <Button type="button" variant="outline" onClick={handleDownloadSample}>
+          Download Sample Manifest
         </Button>
       </form>
 
