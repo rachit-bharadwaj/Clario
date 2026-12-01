@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import * as XLSX from 'xlsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -117,6 +118,31 @@ export function ImportManager() {
     URL.revokeObjectURL(url);
   }
 
+  function handleDownloadSampleXlsx() {
+    const rows = [
+      {
+        runId: 'SYN-RUN-XLSX-001',
+        campaignId: 'CAMP-2026-01',
+        featureCode: 'BSM',
+        environment: 'HIL',
+        softwareBuild: 'SW-2026.47.1',
+        sourceOutcome: 'passed',
+      },
+      {
+        runId: 'SYN-RUN-XLSX-002',
+        campaignId: 'CAMP-2026-01',
+        featureCode: 'CWA',
+        environment: 'SIL',
+        softwareBuild: 'SW-2026.47.1',
+        sourceOutcome: 'failed',
+      },
+    ];
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Runs');
+    XLSX.writeFile(wb, 'sample-runs.xlsx');
+  }
+
   return (
     <div className="space-y-6">
       <form
@@ -125,11 +151,11 @@ export function ImportManager() {
       >
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-medium text-muted-foreground">
-            Package Manifest (JSON or CSV)
+            Package Manifest (JSON, CSV, or XLSX)
           </label>
           <Input
             type="file"
-            accept=".json,.csv,application/json,text/csv"
+            accept=".json,.csv,.xlsx,.xls,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="w-72"
           />
@@ -142,6 +168,9 @@ export function ImportManager() {
         </Button>
         <Button type="button" variant="outline" onClick={handleDownloadSampleCsv}>
           Sample CSV
+        </Button>
+        <Button type="button" variant="outline" onClick={handleDownloadSampleXlsx}>
+          Sample XLSX
         </Button>
       </form>
 

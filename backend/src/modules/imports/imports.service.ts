@@ -11,6 +11,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
+import * as XLSX from 'xlsx';
 import { desc, eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type { Model } from 'mongoose';
@@ -104,7 +105,34 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     }
 
     let rawJson: unknown;
-    if (filename.toLowerCase().endsWith('.csv')) {
+    const lowerName = filename.toLowerCase();
+    if (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls')) {
+      const workbook = XLSX.read(manifestBuffer, { type: 'buffer' });
+      const firstSheet = workbook.SheetNames[0];
+      const rows = firstSheet
+        ? XLSX.utils.sheet_to_json<Record<string, unknown>>(
+            workbook.Sheets[firstSheet],
+          )
+        : [];
+      if (rows.length === 0) {
+        throw new BadRequestException({
+          code: 'INVALID_MANIFEST',
+          message: 'Excel file must contain at least one run row',
+        });
+      }
+      rawJson = {
+        schemaVersion: '1.0',
+        packageId: `xlsx-import-${packageChecksum.slice(0, 8)}`,
+        createdAt: new Date().toISOString(),
+        source: { system: 'xlsx-upload', isSynthetic: false },
+        campaign: 'xlsx-campaign',
+        runs: rows.map((row, idx) => ({
+          runId: String(row.runId || `XLSX-RUN-${idx + 1}`),
+          metadata: `xlsx-row-${idx + 1}`,
+        })),
+        checksums: [],
+      };
+    } else if (lowerName.endsWith('.csv')) {
       const lines = manifestBuffer
         .toString('utf-8')
         .split(/\r?\n/)
