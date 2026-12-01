@@ -92,7 +92,12 @@ export function ImportManager() {
       campaign: "campaign.json",
       runs: [
         {
-          runId: "SYN-RUN-0001",
+          runId: `SYN-RUN-${Date.now().toString().slice(-4)}`,
+          featureCode: "BSM",
+          environment: "HIL",
+          softwareBuild: "SW-2026.47.1",
+          vehiclePlatform: "EVA2-Proto-04",
+          sourceOutcome: "passed",
           metadata: "runs/SYN-RUN-0001/run.json",
           metrics: "runs/SYN-RUN-0001/metrics.json",
           events: "runs/SYN-RUN-0001/events.csv",
