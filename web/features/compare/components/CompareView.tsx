@@ -101,69 +101,74 @@ export function CompareView() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleCompare} className="flex flex-wrap items-center gap-3">
+      <form onSubmit={handleCompare} className="flex flex-wrap items-end gap-3">
         {selectedBuilds.map((selected, idx) => {
           const term = searchTerms[idx] ?? '';
           const filtered = builds.filter((b) =>
             b.toLowerCase().includes(term.toLowerCase()),
           );
           return (
-            <div key={idx} className="flex items-center gap-1">
-              <Select
-                value={selected}
-                onValueChange={(v) => updateBuild(idx, v ?? '')}
-              >
-                <SelectTrigger className="w-48">
-                  <SelectValue
-                    placeholder={
-                      isLoadingBuilds ? 'Loading builds...' : `Build ${idx + 1}`
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <div className="p-1.5">
-                    <Input
-                      value={term}
-                      onChange={(e) =>
-                        setSearchTerms((prev) => ({
-                          ...prev,
-                          [idx]: e.target.value,
-                        }))
-                      }
-                      onKeyDown={(e) => e.stopPropagation()}
-                      placeholder="Search build..."
-                      className="h-8 text-xs"
-                    />
-                  </div>
-                  {isLoadingBuilds ? (
-                    <div className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground">
-                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                      Loading builds...
-                    </div>
-                  ) : filtered.length === 0 ? (
-                    <div className="px-3 py-2.5 text-xs text-muted-foreground">
-                      No builds found
-                    </div>
-                  ) : (
-                    filtered.map((b) => (
-                      <SelectItem key={`slot-${idx}-${b}`} value={b}>
-                        {b}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-              {selectedBuilds.length > 2 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => removeBuildSlot(idx)}
-                  aria-label="Remove build"
+            <div key={idx} className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                Build {idx + 1}
+              </label>
+              <div className="flex items-center gap-1">
+                <Select
+                  value={selected}
+                  onValueChange={(v) => updateBuild(idx, v ?? '')}
                 >
-                  ×
-                </Button>
-              )}
+                  <SelectTrigger className="w-48">
+                    <SelectValue
+                      placeholder={
+                        isLoadingBuilds ? 'Loading builds...' : `Build ${idx + 1}`
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <div className="p-1.5">
+                      <Input
+                        value={term}
+                        onChange={(e) =>
+                          setSearchTerms((prev) => ({
+                            ...prev,
+                            [idx]: e.target.value,
+                          }))
+                        }
+                        onKeyDown={(e) => e.stopPropagation()}
+                        placeholder="Search build..."
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                    {isLoadingBuilds ? (
+                      <div className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground">
+                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                        Loading builds...
+                      </div>
+                    ) : filtered.length === 0 ? (
+                      <div className="px-3 py-2.5 text-xs text-muted-foreground">
+                        No builds found
+                      </div>
+                    ) : (
+                      filtered.map((b) => (
+                        <SelectItem key={`slot-${idx}-${b}`} value={b}>
+                          {b}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                {selectedBuilds.length > 2 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeBuildSlot(idx)}
+                    aria-label="Remove build"
+                  >
+                    ×
+                  </Button>
+                )}
+              </div>
             </div>
           );
         })}
@@ -172,30 +177,35 @@ export function CompareView() {
           + Add Build
         </Button>
 
-        <Select
-          value={environment || 'all'}
-          onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="All environments" />
-          </SelectTrigger>
-          <SelectContent>
-            <div className="p-1.5">
-              <Input
-                value={envSearch}
-                onChange={(e) => setEnvSearch(e.target.value)}
-                onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Search environment..."
-                className="h-8 text-xs"
-              />
-            </div>
-            {envOptions.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-medium text-muted-foreground">
+            Environment
+          </label>
+          <Select
+            value={environment || 'all'}
+            onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All environments" />
+            </SelectTrigger>
+            <SelectContent>
+              <div className="p-1.5">
+                <Input
+                  value={envSearch}
+                  onChange={(e) => setEnvSearch(e.target.value)}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  placeholder="Search environment..."
+                  className="h-8 text-xs"
+                />
+              </div>
+              {envOptions.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         <Button
           type="submit"
