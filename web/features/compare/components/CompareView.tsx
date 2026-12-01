@@ -277,14 +277,26 @@ export function CompareView() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    {data.breakdown.map((b) => (
-                      <span
-                        key={b.outcome}
-                        className="rounded bg-secondary px-2 py-0.5 text-xs font-medium"
-                      >
-                        {b.outcome}: {b.count}
-                      </span>
-                    ))}
+                    {data.breakdown.map((b) => {
+                      const chipStyle =
+                        b.outcome === 'passed'
+                          ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                          : b.outcome === 'failed'
+                            ? 'bg-red-500/12 text-red-700 dark:text-red-300'
+                            : b.outcome === 'blocked'
+                              ? 'bg-orange-500/12 text-orange-700 dark:text-orange-300'
+                              : b.outcome === 'inconclusive'
+                                ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                                : 'bg-secondary text-secondary-foreground';
+                      return (
+                        <span
+                          key={b.outcome}
+                          className={`rounded-md px-2.5 py-0.5 text-xs font-normal ${chipStyle}`}
+                        >
+                          {b.outcome}: {b.count}
+                        </span>
+                      );
+                    })}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 border-t pt-3 text-xs text-muted-foreground">
