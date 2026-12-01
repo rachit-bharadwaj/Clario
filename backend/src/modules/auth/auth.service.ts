@@ -40,7 +40,7 @@ export class AuthService {
           avatarUrl: profile.avatarUrl,
           provider: profile.provider,
           providerId: profile.providerId,
-          role: 'VIEWER',
+          role: 'ENGINEER',
           lastLoginAt: new Date(),
         })
         .returning();
