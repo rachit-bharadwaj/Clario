@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 import { runService } from '../services/runService';
 import type { TestRunDetail } from '../types/run.types';
 
@@ -22,7 +23,15 @@ export function RunDetail({ id }: { id: string }) {
   }, [id]);
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading run...</p>;
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-40 w-full rounded-lg" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-48 w-full rounded-lg" />
+          <Skeleton className="h-48 w-full rounded-lg" />
+        </div>
+      </div>
+    );
   }
   if (error || !run) {
     return (

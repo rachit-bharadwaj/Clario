@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 import { apiClient } from '@/shared/lib/axios';
 
 interface StageSummary {
@@ -31,7 +32,14 @@ export default function DataChainPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading chain stages...</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="space-y-2 rounded-lg border bg-card p-4">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-40" />
+            </div>
+          ))}
+        </div>
       ) : stages.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           No data-chain stage records imported yet.

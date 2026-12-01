@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { runService, type TestRunDetail } from '@/features/runs';
 import {
   investigationService,
@@ -79,9 +80,13 @@ export function InvestigationWorkspace({ runId }: { runId: string }) {
 
   if (isLoading) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Loading investigation workspace...
-      </p>
+      <div className="space-y-6">
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Skeleton className="h-72 w-full rounded-lg lg:col-span-2" />
+          <Skeleton className="h-72 w-full rounded-lg" />
+        </div>
+      </div>
     );
   }
   if (error || !run) {

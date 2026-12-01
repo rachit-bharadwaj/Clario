@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { campaignService } from '../services/campaignService';
 import { useCampaignStore } from '../stores/campaignStore';
 import { CampaignCard } from './CampaignCard';
@@ -21,17 +23,26 @@ export function CampaignList() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <input
+        <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search campaigns by name or ID..."
-          className="w-full max-w-sm rounded-md border bg-background px-3 py-2 text-sm"
+          className="w-full max-w-sm"
         />
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">Loading campaigns...</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="space-y-3 rounded-lg border bg-card p-5">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-3 w-36" />
+            </div>
+          ))}
+        </div>
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
       {!isLoading && !error && campaigns.length === 0 && (

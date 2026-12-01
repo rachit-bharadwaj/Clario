@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
   SelectContent,
@@ -83,7 +84,11 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">Loading test runs...</p>
+        <div className="space-y-2 rounded-lg border p-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-10 w-full" />
+          ))}
+        </div>
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
 
