@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiClient } from '@/shared/lib/axios';
 
@@ -163,15 +170,23 @@ export function ImportManager() {
         <Button type="submit" disabled={!file || isUploading}>
           {isUploading ? 'Uploading...' : 'Upload Package'}
         </Button>
-        <Button type="button" variant="outline" onClick={handleDownloadSample}>
-          Sample JSON
-        </Button>
-        <Button type="button" variant="outline" onClick={handleDownloadSampleCsv}>
-          Sample CSV
-        </Button>
-        <Button type="button" variant="outline" onClick={handleDownloadSampleXlsx}>
-          Sample XLSX
-        </Button>
+        <Select
+          value=""
+          onValueChange={(v) => {
+            if (v === 'json') handleDownloadSample();
+            if (v === 'csv') handleDownloadSampleCsv();
+            if (v === 'xlsx') handleDownloadSampleXlsx();
+          }}
+        >
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Download Sample Data" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="json">Sample JSON (.json)</SelectItem>
+            <SelectItem value="csv">Sample CSV (.csv)</SelectItem>
+            <SelectItem value="xlsx">Sample Excel (.xlsx)</SelectItem>
+          </SelectContent>
+        </Select>
       </form>
 
       {message && (
