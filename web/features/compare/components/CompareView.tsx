@@ -232,7 +232,9 @@ export function CompareView() {
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {result.groups.map((data, idx) => {
+            {[...result.groups]
+              .sort((a, b) => (b.passRate ?? -1) - (a.passRate ?? -1))
+              .map((data, idx) => {
               const isBetter = result.bestBuilds.includes(data.build);
               return (
                 <div
