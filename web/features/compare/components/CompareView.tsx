@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -229,14 +230,18 @@ export function CompareView() {
       )}
 
       {!isLoading && !result && (
-        <div className="rounded-lg border border-dashed bg-card/50 p-10 text-center">
-          <h3 className="font-heading text-base font-semibold">
-            Ready to compare software builds
-          </h3>
-          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            Select two or more software builds and an optional environment
-            filter above, then click <strong>Compare</strong> to inspect pass
-            rates, outcome breakdowns, and compatibility warnings.
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card/30 p-8 text-center">
+          <div className="relative w-full max-w-md [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
+            <Image
+              src="/images/compare-empty.jpg"
+              alt="Side-by-side ADAS software build comparison illustration"
+              width={800}
+              height={500}
+              className="h-auto w-full object-contain"
+            />
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Select builds above and click <strong>Compare</strong>
           </p>
         </div>
       )}
