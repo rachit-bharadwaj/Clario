@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -16,6 +16,10 @@ interface CompareGroup {
   build: string;
   total: number;
   passed: number;
+  failed: number;
+  passRate: number | null;
+  environments: string[];
+  platforms: string[];
   breakdown: Array<{ outcome: string; count: number }>;
 }
 
@@ -23,16 +27,36 @@ interface CompareResult {
   scope: { environment: string };
   comparable: boolean;
   warnings: string[];
+  passRateDelta: number | null;
   baseline: CompareGroup;
   target: CompareGroup;
 }
 
 export function CompareView() {
+  const [builds, setBuilds] = useState<string[]>([]);
+  const [buildSearch, setBuildSearch] = useState('');
   const [baselineBuild, setBaselineBuild] = useState('');
   const [targetBuild, setTargetBuild] = useState('');
   const [environment, setEnvironment] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    apiClient
+      .get<{ data: string[] }>('/compare/builds')
+      .then((res) => {
+        setBuilds(res.data.data);
+        if (res.data.data.length >= 2) {
+          setBaselineBuild(res.data.data[0]);
+          setTargetBuild(res.data.data[1]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const filteredBuilds = builds.filter((b) =>
+    b.toLowerCase().includes(buildSearch.toLowerCase()),
+  );
 
   async function handleCompare(e: React.FormEvent) {
     e.preventDefault();
@@ -56,17 +80,44 @@ export function CompareView() {
     <div className="space-y-6">
       <form onSubmit={handleCompare} className="flex flex-wrap items-center gap-3">
         <Input
+          value={buildSearch}
+          onChange={(e) => setBuildSearch(e.target.value)}
+          placeholder="Filter builds..."
+          className="w-44"
+        />
+
+        <Select
           value={baselineBuild}
-          onChange={(e) => setBaselineBuild(e.target.value)}
-          placeholder="Baseline build (e.g. SW-2026.46.0)"
-          className="w-60"
-        />
-        <Input
+          onValueChange={(v) => setBaselineBuild(v ?? '')}
+        >
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Baseline build" />
+          </SelectTrigger>
+          <SelectContent>
+            {filteredBuilds.map((b) => (
+              <SelectItem key={`base-${b}`} value={b}>
+                {b}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
           value={targetBuild}
-          onChange={(e) => setTargetBuild(e.target.value)}
-          placeholder="Target build (e.g. SW-2026.47.1)"
-          className="w-60"
-        />
+          onValueChange={(v) => setTargetBuild(v ?? '')}
+        >
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Target build" />
+          </SelectTrigger>
+          <SelectContent>
+            {filteredBuilds.map((b) => (
+              <SelectItem key={`target-${b}`} value={b}>
+                {b}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         <Select
           value={environment || 'all'}
           onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
@@ -82,7 +133,8 @@ export function CompareView() {
             <SelectItem value="proving_ground">Proving Ground</SelectItem>
           </SelectContent>
         </Select>
-        <Button type="submit" disabled={isLoading}>
+
+        <Button type="submit" disabled={isLoading || !baselineBuild || !targetBuild}>
           {isLoading ? 'Comparing...' : 'Compare'}
         </Button>
       </form>
@@ -99,13 +151,72 @@ export function CompareView() {
             </div>
           )}
 
+          {result.passRateDelta !== null && (
+            <div className="rounded-lg border bg-card px-4 py-3 text-sm">
+              Pass Rate Delta ({result.target.build} vs {result.baseline.build}):{' '}
+              <span
+                className={
+                  result.passRateDelta >= 0
+                    ? 'font-semibold text-emerald-600'
+                    : 'font-semibold text-destructive'
+                }
+              >
+                {result.passRateDelta >= 0 ? '+' : ''}
+                {result.passRateDelta}%
+              </span>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
-            {[result.baseline, result.target].map((g) => (
-              <div key={g.build} className="rounded-lg border bg-card p-5">
-                <h3 className="font-heading text-lg font-semibold">{g.build}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Passed: {g.passed} / {g.total}
-                </p>
+            {[
+              { label: 'BASELINE', data: result.baseline },
+              { label: 'TARGET', data: result.target },
+            ].map(({ label, data }) => (
+              <div key={label} className="space-y-4 rounded-lg border bg-card p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="font-mono text-[11px] text-muted-foreground">
+                      {label}
+                    </p>
+                    <h3 className="font-heading text-lg font-semibold">
+                      {data.build}
+                    </h3>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-heading text-2xl font-bold">
+                      {data.passRate !== null ? `${data.passRate}%` : 'N/A'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {data.passed} / {data.total} passed
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {data.breakdown.map((b) => (
+                    <span
+                      key={b.outcome}
+                      className="rounded bg-secondary px-2 py-0.5 text-xs font-medium"
+                    >
+                      {b.outcome}: {b.count}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 border-t pt-3 text-xs text-muted-foreground">
+                  <div>
+                    <span className="block font-medium text-foreground">
+                      Environments
+                    </span>
+                    {data.environments.join(', ') || '—'}
+                  </div>
+                  <div>
+                    <span className="block font-medium text-foreground">
+                      Platforms
+                    </span>
+                    {data.platforms.join(', ') || '—'}
+                  </div>
+                </div>
               </div>
             ))}
           </div>
