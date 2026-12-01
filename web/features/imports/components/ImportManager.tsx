@@ -249,15 +249,31 @@ export function ImportManager() {
                     {new Date(job.createdAt).toLocaleString()}
                   </td>
                   <td className="px-4 py-3">
-                    {job.state === "failed" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleRetry(job.id)}
-                      >
-                        Retry
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {job.state === "ready" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => (window.location.href = "/runs")}
+                        >
+                          View Runs
+                        </Button>
+                      )}
+                      {job.state === "uploaded" && (
+                        <Button size="sm" variant="ghost" onClick={loadJobs}>
+                          Refresh
+                        </Button>
+                      )}
+                      {job.state === "failed" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleRetry(job.id)}
+                        >
+                          Retry
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
