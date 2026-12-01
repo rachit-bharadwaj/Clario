@@ -1,12 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { LoginCard } from '@/features/auth';
+import { brandIcons } from '@/public/icons';
 
 export default function LoginPage() {
   return (
     <main className="grid min-h-screen bg-background lg:grid-cols-2">
       <div className="flex flex-col justify-between p-6 sm:p-12">
-        <Link href="/" className="font-heading text-lg font-bold">
+        <Link href="/" className="flex items-center gap-2 font-heading text-lg font-bold">
+          <Image src={brandIcons.clarioLogo} alt="Clario" width={26} height={26} />
           Clario
         </Link>
 
