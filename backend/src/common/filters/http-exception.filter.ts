@@ -40,7 +40,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
         details = resObj.details;
       }
     } else if (exception instanceof Error) {
-      message = exception.message;
+      message =
+        exception.message ||
+        (exception as { code?: string }).code ||
+        'Internal server error';
       this.logger.error(
         `Unhandled error on ${request.method} ${request.url}: ${exception.message}`,
         exception.stack,
