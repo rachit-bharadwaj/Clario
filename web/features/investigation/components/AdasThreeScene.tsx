@@ -30,6 +30,7 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.style.cursor = 'grab';
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -139,7 +140,7 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     <div className="relative">
       <div
         ref={containerRef}
-        className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950"
+        className="h-[300px] w-full cursor-grab overflow-hidden rounded-lg border border-slate-800 bg-slate-950 active:cursor-grabbing"
       />
       <div className="pointer-events-none absolute bottom-2 left-3 rounded bg-slate-950/75 px-2 py-0.5 font-mono text-[10px] text-slate-300">
         3D ADAS SENSOR SCENE • Drag to orbit • Scroll to zoom
