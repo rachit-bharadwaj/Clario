@@ -188,7 +188,7 @@
   background: conic-gradient(
     from var(--border-angle),
     transparent 0deg 260deg,
-    #10b981 320deg,
+    var(--primary) 320deg,
     transparent 360deg
   );
   -webkit-mask:
