@@ -194,6 +194,7 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
                 <th className="px-4 py-3">Build</th>
                 <th className="px-4 py-3">Outcome</th>
                 <th className="px-4 py-3">Time Sync</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -221,6 +222,14 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
                     {run.timeAlignment}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/runs/${run.id}/investigate`}
+                      className="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+                    >
+                      Investigate →
+                    </Link>
                   </td>
                 </tr>
               ))}
