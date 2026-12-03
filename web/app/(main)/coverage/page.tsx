@@ -158,6 +158,70 @@ export default function CoveragePage() {
         </div>
       </div>
 
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-xl border bg-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Coverage by Environment</h2>
+            <span className="font-mono text-xs text-muted-foreground">Avg Pass %</span>
+          </div>
+          <div className="space-y-3">
+            {ENVIRONMENTS.map((env) => {
+              const cells = visibleFeatures.map((f) => matrix[f.code][env.key]);
+              const avg = cells.length
+                ? Math.round(cells.reduce((s, c) => s + c.coveragePct, 0) / cells.length)
+                : 0;
+              const barColor =
+                avg >= 90 ? 'bg-emerald-500' : avg >= 75 ? 'bg-amber-500' : 'bg-rose-500';
+              return (
+                <div key={env.key} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium">{env.label}</span>
+                    <span className="font-mono font-semibold">{avg}%</span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={`h-full rounded-full transition-all ${barColor}`}
+                      style={{ width: `${avg}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Feature Readiness Breakdown</h2>
+            <span className="font-mono text-xs text-muted-foreground">Pass vs Fail</span>
+          </div>
+          <div className="space-y-3">
+            {visibleFeatures.map((feat) => {
+              const cells = ENVIRONMENTS.map((e) => matrix[feat.code][e.key]);
+              const total = cells.reduce((s, c) => s + c.total, 0);
+              const passed = cells.reduce((s, c) => s + c.passed, 0);
+              const pct = total ? Math.round((passed / total) * 100) : 0;
+              return (
+                <div key={feat.code} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-mono font-semibold">{feat.code}</span>
+                    <span className="text-muted-foreground">
+                      {passed}/{total} passed ({pct}%)
+                    </span>
+                  </div>
+                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-rose-500/30">
+                    <div
+                      className="h-full bg-emerald-500 transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
