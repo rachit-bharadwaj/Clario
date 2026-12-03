@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { runService } from '../services/runService';
 import type { TestRunDetail } from '../types/run.types';
+import { RunDetailCharts } from './RunDetailCharts';
 
 export function RunDetail({ id }: { id: string }) {
   const [run, setRun] = useState<TestRunDetail | null>(null);
@@ -83,6 +84,9 @@ export function RunDetail({ id }: { id: string }) {
             <dd className="font-medium">{run.timeAlignment}</dd>
           </div>
         </dl>
+        <div className="mt-6">
+          <RunDetailCharts run={run} />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
