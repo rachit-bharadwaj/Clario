@@ -1,6 +1,10 @@
 'use client';
 
+import { Search01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { campaignService } from '../services/campaignService';
@@ -22,14 +26,24 @@ export function CampaignList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <Input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search campaigns by name or ID..."
-          className="w-full max-w-sm"
-        />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="relative w-full max-w-sm">
+          <HugeiconsIcon
+            icon={Search01Icon}
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search campaigns by name or ID..."
+            className="pl-9"
+          />
+        </div>
+        <Link href="/imports">
+          <Button>+ Import Package</Button>
+        </Link>
       </div>
 
       {isLoading && (
