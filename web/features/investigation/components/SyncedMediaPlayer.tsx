@@ -25,7 +25,7 @@ export function SyncedMediaPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackRate, setPlaybackRate] = useState<0.5 | 1 | 2>(1);
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("2d");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dashcamImgRef = useRef<HTMLImageElement | null>(null);
   const leadCarCanvasRef = useRef<HTMLCanvasElement | null>(null);
