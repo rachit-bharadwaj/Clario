@@ -228,10 +228,14 @@ export default function Home() {
             >
               <Link
                 href={m.href}
-                className="card-perimeter-beam group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                className={`card-perimeter-beam group relative flex h-full overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+                  m.tag === "GOVERNANCE"
+                    ? "flex-col justify-between gap-6 md:flex-row md:items-center"
+                    : "flex-col justify-between"
+                }`}
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent transition-opacity duration-200 group-hover:opacity-0" />
-                <div className="space-y-2.5">
+                <div className={m.tag === "GOVERNANCE" ? "flex flex-1 flex-col justify-between space-y-2.5" : "space-y-2.5"}>
                   <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground">
                     {m.tag}
                   </span>
@@ -241,11 +245,23 @@ export default function Home() {
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     {m.desc}
                   </p>
-                  <ModuleGraphic tag={m.tag} />
+                  {m.tag === "GOVERNANCE" ? (
+                    <span className="pt-3 text-xs font-semibold text-primary">
+                      {m.cta} →
+                    </span>
+                  ) : (
+                    <ModuleGraphic tag={m.tag} />
+                  )}
                 </div>
-                <span className="pt-5 text-xs font-semibold text-primary">
-                  {m.cta} →
-                </span>
+                {m.tag === "GOVERNANCE" ? (
+                  <div className="md:w-1/2">
+                    <ModuleGraphic tag={m.tag} />
+                  </div>
+                ) : (
+                  <span className="pt-5 text-xs font-semibold text-primary">
+                    {m.cta} →
+                  </span>
+                )}
               </Link>
             </ScrollReveal>
             );
