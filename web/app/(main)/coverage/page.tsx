@@ -132,18 +132,23 @@ export default function CoveragePage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Select value={sensorFilter} onValueChange={(v) => setSensorFilter(v || 'all')}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="All sensor modalities" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All sensor modalities</SelectItem>
-              <SelectItem value="RADAR">Radar</SelectItem>
-              <SelectItem value="CAMERA">Camera</SelectItem>
-              <SelectItem value="FUSION">Radar + Camera Fusion</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="flex items-end gap-3">
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-muted-foreground">
+              Sensor Modality
+            </label>
+            <Select value={sensorFilter} onValueChange={(v) => setSensorFilter(v || 'all')}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="All sensor modalities" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All sensor modalities</SelectItem>
+                <SelectItem value="RADAR">Radar</SelectItem>
+                <SelectItem value="CAMERA">Camera</SelectItem>
+                <SelectItem value="FUSION">Radar + Camera Fusion</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <Link
             href="/runs"
             className="rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
