@@ -84,8 +84,8 @@ const envChartConfig = {
 } satisfies ChartConfig;
 
 const readinessChartConfig = {
-  passed: { label: 'Passed', color: '#10b981' },
-  failed: { label: 'Failed', color: '#f43f5e' },
+  passed: { label: 'Passed', color: '#0284c7' },
+  failed: { label: 'Failed', color: '#bae6fd' },
 } satisfies ChartConfig;
 
 function cellBadgeClass(pct: number) {
