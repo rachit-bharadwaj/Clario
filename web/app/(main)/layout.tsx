@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { UserMenu } from "@/features/auth";
 import { icons } from "@/public/icons";
 import Image from "next/image";
@@ -22,7 +23,9 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
               />
               Clario
             </Link>
-            <MainNav />
+            <Suspense fallback={null}>
+              <MainNav />
+            </Suspense>
           </div>
           <UserMenu />
         </div>
