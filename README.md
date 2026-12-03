@@ -29,6 +29,18 @@
 | **Build Comparison** | `/compare` | Side-by-side software build regression comparison with environment compatibility checks. |
 | **Data Chain & Imports** | `/data-chain`, `/imports` | Pipeline health monitoring and structured Excel/CSV log ingestion. |
 
+## Screenshots
+
+> Add your screenshots to `docs/screenshots/` using the filenames below.
+
+| Validation Coverage Matrix | Test Run Explorer |
+| :---: | :---: |
+| ![Coverage Matrix](docs/screenshots/coverage.png) | ![Test Run Explorer](docs/screenshots/runs.png) |
+
+| Run Detail &amp; Telemetry | Investigation Workbench (Camera + BEV Radar) |
+| :---: | :---: |
+| ![Run Detail](docs/screenshots/run-detail.png) | ![Investigation Workbench](docs/screenshots/investigate.png) |
+
 ## Architecture
 
 ```text
