@@ -12,7 +12,17 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { runService } from '../services/runService';
-import type { TestRun } from '../types/run.types';
+import type { TestOutcome, TestRun } from '../types/run.types';
+
+const OUTCOME_BADGE_CLASSES: Record<TestOutcome, string> = {
+  passed: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  failed: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+  blocked: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
+  inconclusive: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  not_evaluated: 'bg-slate-500/15 text-slate-700 dark:text-slate-300',
+  unknown: 'bg-slate-500/15 text-slate-600 dark:text-slate-400',
+  source_specific: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+};
 
 export function RunExplorer({ campaignId }: { campaignId?: string }) {
   const [runs, setRuns] = useState<TestRun[]>([]);
@@ -200,7 +210,12 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
                   <td className="px-4 py-3">{run.environment}</td>
                   <td className="px-4 py-3">{run.softwareBuild ?? '—'}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded bg-secondary px-2 py-0.5 text-xs font-medium">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        OUTCOME_BADGE_CLASSES[run.sourceOutcome] ??
+                        'bg-secondary text-secondary-foreground'
+                      }`}
+                    >
                       {run.sourceOutcome}
                     </span>
                   </td>
