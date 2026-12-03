@@ -64,75 +64,99 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search run ID or build..."
-          className="w-full max-w-xs"
-        />
-        <Select
-          value={environment || 'all'}
-          onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="All environments" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All environments</SelectItem>
-            <SelectItem value="HIL">HIL</SelectItem>
-            <SelectItem value="SIL">SIL</SelectItem>
-            <SelectItem value="real_world">Real World</SelectItem>
-            <SelectItem value="proving_ground">Proving Ground</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={outcome || 'all'}
-          onValueChange={(v) => setOutcome(v === 'all' || !v ? '' : v)}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="All outcomes" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All outcomes</SelectItem>
-            <SelectItem value="passed">Passed</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-            <SelectItem value="blocked">Blocked</SelectItem>
-            <SelectItem value="inconclusive">Inconclusive</SelectItem>
-            <SelectItem value="not_evaluated">Not Evaluated</SelectItem>
-            <SelectItem value="unknown">Unknown</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={adasFeature || 'all'}
-          onValueChange={(v) => setAdasFeature(v === 'all' || !v ? '' : v)}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="All features" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All features</SelectItem>
-            <SelectItem value="BSM">BSM (Blind Spot)</SelectItem>
-            <SelectItem value="CWA">CWA (Cross Walk)</SelectItem>
-            <SelectItem value="LDP">LDP (Lane Dep.)</SelectItem>
-            <SelectItem value="CMSR">CMSR (Rear Coll.)</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={sensor || 'all'}
-          onValueChange={(v) => setSensor(v === 'all' || !v ? '' : v)}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="All sensors" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All sensors</SelectItem>
-            <SelectItem value="RADAR">Radar</SelectItem>
-            <SelectItem value="CAMERA">Camera</SelectItem>
-            <SelectItem value="FUSION">Radar + Camera</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex w-full max-w-xs flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
+            Search
+          </label>
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search run ID or build..."
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
+            Environment
+          </label>
+          <Select
+            value={environment || 'all'}
+            onValueChange={(v) => setEnvironment(v === 'all' || !v ? '' : v)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All environments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All environments</SelectItem>
+              <SelectItem value="HIL">HIL</SelectItem>
+              <SelectItem value="SIL">SIL</SelectItem>
+              <SelectItem value="real_world">Real World</SelectItem>
+              <SelectItem value="proving_ground">Proving Ground</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
+            Outcome
+          </label>
+          <Select
+            value={outcome || 'all'}
+            onValueChange={(v) => setOutcome(v === 'all' || !v ? '' : v)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All outcomes" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All outcomes</SelectItem>
+              <SelectItem value="passed">Passed</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+              <SelectItem value="blocked">Blocked</SelectItem>
+              <SelectItem value="inconclusive">Inconclusive</SelectItem>
+              <SelectItem value="not_evaluated">Not Evaluated</SelectItem>
+              <SelectItem value="unknown">Unknown</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
+            ADAS Feature
+          </label>
+          <Select
+            value={adasFeature || 'all'}
+            onValueChange={(v) => setAdasFeature(v === 'all' || !v ? '' : v)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All features" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All features</SelectItem>
+              <SelectItem value="BSM">BSM (Blind Spot)</SelectItem>
+              <SelectItem value="CWA">CWA (Cross Walk)</SelectItem>
+              <SelectItem value="LDP">LDP (Lane Dep.)</SelectItem>
+              <SelectItem value="CMSR">CMSR (Rear Coll.)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
+            Sensor Modality
+          </label>
+          <Select
+            value={sensor || 'all'}
+            onValueChange={(v) => setSensor(v === 'all' || !v ? '' : v)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All sensors" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All sensors</SelectItem>
+              <SelectItem value="RADAR">Radar</SelectItem>
+              <SelectItem value="CAMERA">Camera</SelectItem>
+              <SelectItem value="FUSION">Radar + Camera</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {isLoading && (
