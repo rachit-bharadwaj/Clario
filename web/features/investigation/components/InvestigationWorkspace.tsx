@@ -1,5 +1,6 @@
 'use client';
 
+import { SyncedMediaPlayer } from './SyncedMediaPlayer';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -119,6 +120,11 @@ export function InvestigationWorkspace({ runId }: { runId: string }) {
           Export Traceable Report
         </Button>
       </header>
+
+      <SyncedMediaPlayer
+        events={events}
+        timeAlignment={run.timeAlignment}
+      />
 
       {!isSynced && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">

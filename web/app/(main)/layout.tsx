@@ -6,6 +6,7 @@ import Link from "next/link";
 const navItems = [
   { href: "/campaigns", label: "Campaigns" },
   { href: "/runs", label: "Test Runs" },
+  { href: "/coverage", label: "Coverage" },
   { href: "/compare", label: "Compare" },
   { href: "/data-chain", label: "Data Chain" },
   { href: "/imports", label: "Imports" },

@@ -19,6 +19,8 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
   const [search, setSearch] = useState('');
   const [environment, setEnvironment] = useState('');
   const [outcome, setOutcome] = useState('');
+  const [adasFeature, setAdasFeature] = useState('');
+  const [sensor, setSensor] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +40,27 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
       .catch((err) => setError(err?.message || 'Failed to load runs'))
       .finally(() => setIsLoading(false));
   }, [campaignId, search, environment, outcome]);
+
+  const filteredRuns = runs.filter((run) => {
+    const haystack = `${run.runId} ${run.featureId} ${run.sourceSystem ?? ''} ${run.vehiclePlatform ?? ''}`.toUpperCase();
+    if (adasFeature && !haystack.includes(adasFeature)) {
+      return false;
+    }
+    if (sensor) {
+      const inferredSensor =
+        haystack.includes('RADAR') && haystack.includes('CAM')
+          ? 'FUSION'
+          : haystack.includes('RADAR')
+            ? 'RADAR'
+            : haystack.includes('CAM')
+              ? 'CAMERA'
+              : 'FUSION';
+      if (inferredSensor !== sensor) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   return (
     <div className="space-y-4">
@@ -81,6 +104,35 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
             <SelectItem value="unknown">Unknown</SelectItem>
           </SelectContent>
         </Select>
+        <Select
+          value={adasFeature || 'all'}
+          onValueChange={(v) => setAdasFeature(v === 'all' || !v ? '' : v)}
+        >
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="All features" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All features</SelectItem>
+            <SelectItem value="BSM">BSM (Blind Spot)</SelectItem>
+            <SelectItem value="CWA">CWA (Cross Walk)</SelectItem>
+            <SelectItem value="LDP">LDP (Lane Dep.)</SelectItem>
+            <SelectItem value="CMSR">CMSR (Rear Coll.)</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={sensor || 'all'}
+          onValueChange={(v) => setSensor(v === 'all' || !v ? '' : v)}
+        >
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="All sensors" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All sensors</SelectItem>
+            <SelectItem value="RADAR">Radar</SelectItem>
+            <SelectItem value="CAMERA">Camera</SelectItem>
+            <SelectItem value="FUSION">Radar + Camera</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {isLoading && (
@@ -92,13 +144,13 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      {!isLoading && !error && runs.length === 0 && (
+      {!isLoading && !error && filteredRuns.length === 0 && (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           No test runs match the current filters.
         </div>
       )}
 
-      {runs.length > 0 && (
+      {filteredRuns.length > 0 && (
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
@@ -111,7 +163,7 @@ export function RunExplorer({ campaignId }: { campaignId?: string }) {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {runs.map((run) => (
+              {filteredRuns.map((run) => (
                 <tr key={run.id} className="hover:bg-muted/20">
                   <td className="px-4 py-3 font-mono text-xs">
                     <Link

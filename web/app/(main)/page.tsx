@@ -42,6 +42,13 @@ const modules = [
     cta: "Explore Runs",
   },
   {
+    tag: "COVERAGE",
+    title: "Validation Coverage Matrix",
+    desc: "Feature × Environment matrix (BSM, CWA, LDP, CMSR across HIL, SIL, Proving Ground, Real-World).",
+    href: "/coverage",
+    cta: "Open Coverage",
+  },
+  {
     tag: "COMPARISON",
     title: "Build & Environment Compare",
     desc: "Side-by-side build comparisons with automatic population and environment compatibility checks.",
