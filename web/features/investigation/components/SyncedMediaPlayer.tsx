@@ -401,7 +401,7 @@ export function SyncedMediaPlayer({
         <div
           ref={videoAreaRef}
           className={`flex flex-col justify-between gap-2.5 lg:col-span-3 ${
-            isFullscreen ? "h-screen w-screen bg-slate-950 p-4" : ""
+            isFullscreen ? "h-screen w-screen bg-background p-4" : ""
           }`}
         >
           <div className={isFullscreen ? "flex flex-1 items-center justify-center overflow-hidden" : ""}>
@@ -439,13 +439,13 @@ export function SyncedMediaPlayer({
               </div>
             </div>
             {isFullscreen && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 text-slate-200">
-                <div className="inline-flex rounded-md border border-slate-700 bg-slate-950 p-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-foreground shadow-sm">
+                <div className="inline-flex rounded-md border bg-muted/60 p-0.5">
                   <button
                     type="button"
                     onClick={() => setViewMode("2d")}
                     className={`rounded px-2.5 py-1 text-xs font-medium ${
-                      viewMode === "2d" ? "bg-primary text-primary-foreground" : "text-slate-400 hover:text-white"
+                      viewMode === "2d" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Camera + BEV
@@ -454,38 +454,38 @@ export function SyncedMediaPlayer({
                     type="button"
                     onClick={() => setViewMode("3d")}
                     className={`rounded px-2.5 py-1 text-xs font-medium ${
-                      viewMode === "3d" ? "bg-primary text-primary-foreground" : "text-slate-400 hover:text-white"
+                      viewMode === "3d" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     3D Scene
                   </button>
                 </div>
-                <div className="inline-flex items-center divide-x divide-slate-700 rounded-md border border-slate-700 bg-slate-950">
+                <div className="inline-flex items-center divide-x rounded-md border bg-background">
                   <button
                     type="button"
                     onClick={() => setCurrentTime((t) => Math.max(0, +(t - 1).toFixed(1)))}
-                    className="px-2.5 py-1 text-xs hover:bg-slate-800"
+                    className="px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     -1s
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsPlaying((p) => !p)}
-                    className="px-3 py-1 text-xs font-semibold text-sky-400 hover:bg-slate-800"
+                    className="px-3 py-1 text-xs font-semibold text-primary hover:bg-muted"
                   >
                     {isPlaying ? "Pause" : "Play"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setCurrentTime((t) => Math.min(DEMO_DURATION, +(t + 1).toFixed(1)))}
-                    className="px-2.5 py-1 text-xs hover:bg-slate-800"
+                    className="px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     +1s
                   </button>
                   <button
                     type="button"
                     onClick={() => setPlaybackRate((r) => (r === 1 ? 2 : r === 2 ? 0.5 : 1))}
-                    className="px-2.5 py-1 font-mono text-xs hover:bg-slate-800"
+                    className="px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     {playbackRate}x
                   </button>
@@ -493,7 +493,7 @@ export function SyncedMediaPlayer({
                 <button
                   type="button"
                   onClick={toggleFullscreen}
-                  className="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium hover:bg-slate-800"
+                  className="rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   Exit Fullscreen
                 </button>
