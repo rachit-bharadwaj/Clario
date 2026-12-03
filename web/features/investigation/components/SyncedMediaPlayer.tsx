@@ -26,6 +26,8 @@ export function SyncedMediaPlayer({
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackRate, setPlaybackRate] = useState<0.5 | 1 | 2>(1);
   const [viewMode, setViewMode] = useState<"3d" | "2d">("2d");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const videoAreaRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dashcamImgRef = useRef<HTMLImageElement | null>(null);
   const leadCarCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -286,6 +288,21 @@ export function SyncedMediaPlayer({
     );
   }, [currentTime, imgReady]);
 
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    if (!videoAreaRef.current) return;
+    if (!document.fullscreenElement) {
+      await videoAreaRef.current.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  }
+
   return (
     <section className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -370,37 +387,118 @@ export function SyncedMediaPlayer({
           <span className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             {currentTime.toFixed(1)}s / {DEMO_DURATION}s
           </span>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+          </button>
         </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="space-y-2.5 lg:col-span-3">
-          {viewMode === "3d" ? (
-            <AdasThreeScene currentTime={currentTime} />
-          ) : (
-            <canvas
-              ref={canvasRef}
-              width={680}
-              height={300}
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 shadow-inner"
-            />
-          )}
-          <div className="relative pt-1">
-            <input
-              type="range"
-              min={0}
-              max={DEMO_DURATION}
-              step={0.2}
-              value={currentTime}
-              onChange={(e) => setCurrentTime(Number(e.target.value))}
-              className="w-full cursor-pointer accent-primary"
-              aria-label="Timeline scrubber"
-            />
-            <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
-              <span>0.0s</span>
-              <span>{(DEMO_DURATION / 2).toFixed(1)}s</span>
-              <span>{DEMO_DURATION.toFixed(1)}s</span>
+        <div
+          ref={videoAreaRef}
+          className={`flex flex-col justify-between gap-2.5 lg:col-span-3 ${
+            isFullscreen ? "h-screen w-screen bg-slate-950 p-4" : ""
+          }`}
+        >
+          <div className={isFullscreen ? "flex flex-1 items-center justify-center overflow-hidden" : ""}>
+            {viewMode === "3d" ? (
+              <div className={isFullscreen ? "h-full w-full" : "w-full"}>
+                <AdasThreeScene currentTime={currentTime} />
+              </div>
+            ) : (
+              <canvas
+                ref={canvasRef}
+                width={680}
+                height={300}
+                className={`rounded-lg border border-slate-800 bg-slate-950 shadow-inner ${
+                  isFullscreen ? "max-h-full w-full object-contain" : "w-full"
+                }`}
+              />
+            )}
+          </div>
+          <div className="space-y-2">
+            <div className="relative pt-1">
+              <input
+                type="range"
+                min={0}
+                max={DEMO_DURATION}
+                step={0.2}
+                value={currentTime}
+                onChange={(e) => setCurrentTime(Number(e.target.value))}
+                className="w-full cursor-pointer accent-primary"
+                aria-label="Timeline scrubber"
+              />
+              <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
+                <span>0.0s</span>
+                <span>{(DEMO_DURATION / 2).toFixed(1)}s</span>
+                <span>{DEMO_DURATION.toFixed(1)}s</span>
+              </div>
             </div>
+            {isFullscreen && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 text-slate-200">
+                <div className="inline-flex rounded-md border border-slate-700 bg-slate-950 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("2d")}
+                    className={`rounded px-2.5 py-1 text-xs font-medium ${
+                      viewMode === "2d" ? "bg-primary text-primary-foreground" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    Camera + BEV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("3d")}
+                    className={`rounded px-2.5 py-1 text-xs font-medium ${
+                      viewMode === "3d" ? "bg-primary text-primary-foreground" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    3D Scene
+                  </button>
+                </div>
+                <div className="inline-flex items-center divide-x divide-slate-700 rounded-md border border-slate-700 bg-slate-950">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentTime((t) => Math.max(0, +(t - 1).toFixed(1)))}
+                    className="px-2.5 py-1 text-xs hover:bg-slate-800"
+                  >
+                    -1s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsPlaying((p) => !p)}
+                    className="px-3 py-1 text-xs font-semibold text-sky-400 hover:bg-slate-800"
+                  >
+                    {isPlaying ? "Pause" : "Play"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentTime((t) => Math.min(DEMO_DURATION, +(t + 1).toFixed(1)))}
+                    className="px-2.5 py-1 text-xs hover:bg-slate-800"
+                  >
+                    +1s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlaybackRate((r) => (r === 1 ? 2 : r === 2 ? 0.5 : 1))}
+                    className="px-2.5 py-1 font-mono text-xs hover:bg-slate-800"
+                  >
+                    {playbackRate}x
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium hover:bg-slate-800"
+                >
+                  Exit Fullscreen
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
