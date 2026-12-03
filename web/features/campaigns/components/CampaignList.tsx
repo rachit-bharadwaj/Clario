@@ -27,23 +27,32 @@ export function CampaignList() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="relative w-full max-w-sm">
-          <HugeiconsIcon
-            icon={Search01Icon}
-            size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search campaigns by name or ID..."
-            className="pl-9"
-          />
+        <div>
+          <h1 className="font-heading text-2xl font-bold">Campaigns</h1>
+          <p className="text-sm text-muted-foreground">
+            Browse ADAS validation campaigns and drill down into test runs.
+          </p>
         </div>
-        <Link href="/imports">
-          <Button>+ Import Package</Button>
-        </Link>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-64 sm:w-72">
+            <HugeiconsIcon
+              icon={Search01Icon}
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search campaigns by name or ID..."
+              className="pl-9"
+            />
+          </div>
+          <Link href="/imports">
+            <Button>+ Import Package</Button>
+          </Link>
+        </div>
       </div>
 
       {isLoading && (
