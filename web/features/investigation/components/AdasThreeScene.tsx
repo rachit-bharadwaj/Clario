@@ -31,7 +31,15 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.domElement.style.cursor = 'pointer';
+    renderer.domElement.style.cursor = 'grab';
+    const onDown = () => {
+      renderer.domElement.style.cursor = 'grabbing';
+    };
+    const onUp = () => {
+      renderer.domElement.style.cursor = 'grab';
+    };
+    renderer.domElement.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerup', onUp);
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
