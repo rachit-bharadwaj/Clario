@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 interface AdasThreeSceneProps {
   currentTime: number;
@@ -21,8 +22,8 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     const height = 300;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#050814');
-    scene.fog = new THREE.Fog('#050814', 25, 85);
+    scene.background = new THREE.Color('#f8fafc');
+    scene.fog = new THREE.Fog('#f8fafc', 30, 90);
 
     const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 150);
     camera.position.set(0, 7.5, 17);
@@ -41,36 +42,31 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     controls.target.set(0, 0.5, -2);
 
     // Lighting
-    scene.add(new THREE.AmbientLight('#94a3b8', 0.9));
-    const dirLight = new THREE.DirectionalLight('#ffffff', 1.4);
+    scene.add(new THREE.AmbientLight('#ffffff', 1.2));
+    const dirLight = new THREE.DirectionalLight('#ffffff', 1.8);
     dirLight.position.set(8, 16, 10);
     scene.add(dirLight);
 
     // Ground grid
-    const grid = new THREE.GridHelper(80, 40, '#1e293b', '#0f172a');
+    const grid = new THREE.GridHelper(80, 40, '#cbd5e1', '#e2e8f0');
     scene.add(grid);
 
-    // Lane lines
-    const laneMat = new THREE.LineBasicMaterial({ color: '#38bdf8' });
+    // Lane lines (primary blue)
+    const laneMat = new THREE.LineBasicMaterial({ color: '#0284c7' });
     [-3.6, 3.6].forEach((x) => {
       const pts = [new THREE.Vector3(x, 0.02, 20), new THREE.Vector3(x, 0.02, -55)];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       scene.add(new THREE.Line(geo, laneMat));
     });
 
-    // Ego vehicle
+    // Ego vehicle (loads /models/ego-car.glb with box fallback)
     const egoGroup = new THREE.Group();
-    const egoBody = new THREE.Mesh(
+    const egoFallback = new THREE.Mesh(
       new THREE.BoxGeometry(1.9, 0.75, 4.4),
       new THREE.MeshStandardMaterial({ color: '#0284c7', metalness: 0.6, roughness: 0.3 }),
     );
-    egoBody.position.y = 0.55;
-    const egoCabin = new THREE.Mesh(
-      new THREE.BoxGeometry(1.55, 0.55, 2.2),
-      new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.8, roughness: 0.2 }),
-    );
-    egoCabin.position.set(0, 1.15, -0.2);
-    egoGroup.add(egoBody, egoCabin);
+    egoFallback.position.y = 0.55;
+    egoGroup.add(egoFallback);
     egoGroup.position.set(0, 0, 8);
     scene.add(egoGroup);
 
@@ -88,21 +84,50 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     radarCone.position.set(0, 0.6, -6);
     scene.add(radarCone);
 
-    // Tracked Lead Vehicle + 3D Bounding Box
+    // Tracked Lead Vehicle + 3D Bounding Box (loads /models/lead-car.glb)
     const targetGroup = new THREE.Group();
-    const targetBody = new THREE.Mesh(
+    const targetFallback = new THREE.Mesh(
       new THREE.BoxGeometry(1.85, 0.75, 4.2),
       new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.7, roughness: 0.25 }),
     );
-    targetBody.position.y = 0.55;
-    const targetCabin = new THREE.Mesh(
-      new THREE.BoxGeometry(1.5, 0.52, 2.1),
-      new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.8, roughness: 0.2 }),
-    );
-    targetCabin.position.set(0, 1.12, 0.1);
-    const bbox = new THREE.BoxHelper(targetBody, '#22c55e');
-    targetGroup.add(targetBody, targetCabin, bbox);
+    targetFallback.position.y = 0.55;
+    const bbox = new THREE.BoxHelper(targetFallback, '#22c55e');
+    targetGroup.add(targetFallback, bbox);
     scene.add(targetGroup);
+
+    const loader = new GLTFLoader();
+    const fitModel = (model: THREE.Object3D, targetLen = 4.4) => {
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const scale = targetLen / maxDim;
+      model.scale.setScalar(scale);
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const center = new THREE.Vector3();
+      scaledBox.getCenter(center);
+      model.position.set(-center.x, -scaledBox.min.y, -center.z);
+    };
+
+    let targetBoxHelper: THREE.BoxHelper | null = null;
+
+    loader.load('/models/ego-car.glb', (gltf) => {
+      const model = gltf.scene;
+      model.rotation.y = 0;
+      fitModel(model, 4.4);
+      egoGroup.remove(egoFallback);
+      egoGroup.add(model);
+    });
+
+    loader.load('/models/lead-car.glb', (gltf) => {
+      const model = gltf.scene;
+      model.rotation.y = Math.PI;
+      fitModel(model, 4.3);
+      targetGroup.remove(targetFallback, bbox);
+      targetGroup.add(model);
+      targetBoxHelper = new THREE.BoxHelper(model, '#0284c7');
+      scene.add(targetBoxHelper);
+    });
 
     let rafId = 0;
     const animate = () => {
@@ -111,6 +136,9 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
       const dist = 24 + Math.cos(t * 0.6) * 5;
       const latX = -1.6 + Math.sin(t * 0.4) * 2.2;
       targetGroup.position.set(latX, 0, 8 - dist * 0.75);
+      if (targetBoxHelper) {
+        targetBoxHelper.update();
+      }
       controls.update();
       renderer.render(scene, camera);
     };
@@ -140,9 +168,9 @@ export function AdasThreeScene({ currentTime }: AdasThreeSceneProps) {
     <div className="relative">
       <div
         ref={containerRef}
-        className="h-[300px] w-full cursor-pointer overflow-hidden rounded-lg border border-slate-800 bg-slate-950"
+        className="h-[300px] w-full cursor-pointer overflow-hidden rounded-lg border bg-slate-50"
       />
-      <div className="pointer-events-none absolute bottom-2 left-3 rounded bg-slate-950/75 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+      <div className="pointer-events-none absolute bottom-2 left-3 rounded border bg-card/85 px-2 py-0.5 font-mono text-[10px] text-muted-foreground backdrop-blur-sm">
         3D ADAS SENSOR SCENE • Drag to orbit • Scroll to zoom
       </div>
     </div>
