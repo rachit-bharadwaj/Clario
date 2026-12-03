@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { RunEvent } from "../services/investigationService";
+import { AdasThreeScene } from "./AdasThreeScene";
 
 interface SyncedMediaPlayerProps {
   events: RunEvent[];
@@ -24,6 +25,7 @@ export function SyncedMediaPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackRate, setPlaybackRate] = useState<0.5 | 1 | 2>(1);
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dashcamImgRef = useRef<HTMLImageElement | null>(null);
   const leadCarCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -303,6 +305,20 @@ export function SyncedMediaPlayer({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
+            variant={viewMode === "3d" ? "default" : "outline"}
+            onClick={() => setViewMode("3d")}
+          >
+            3D Scene
+          </Button>
+          <Button
+            size="sm"
+            variant={viewMode === "2d" ? "default" : "outline"}
+            onClick={() => setViewMode("2d")}
+          >
+            Camera + BEV
+          </Button>
+          <Button
+            size="sm"
             variant="outline"
             onClick={() =>
               setCurrentTime((t) => Math.max(0, +(t - 1).toFixed(1)))
@@ -346,12 +362,16 @@ export function SyncedMediaPlayer({
 
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="space-y-2.5 lg:col-span-3">
-          <canvas
-            ref={canvasRef}
-            width={680}
-            height={300}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 shadow-inner"
-          />
+          {viewMode === "3d" ? (
+            <AdasThreeScene currentTime={currentTime} />
+          ) : (
+            <canvas
+              ref={canvasRef}
+              width={680}
+              height={300}
+              className="w-full rounded-lg border border-slate-800 bg-slate-950 shadow-inner"
+            />
+          )}
           <div className="relative pt-1">
             <input
               type="range"
