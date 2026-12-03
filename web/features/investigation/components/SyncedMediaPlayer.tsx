@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { RunEvent } from "../services/investigationService";
 import { AdasThreeScene } from "./AdasThreeScene";
@@ -22,10 +23,22 @@ export function SyncedMediaPlayer({
   events,
   timeAlignment,
 }: SyncedMediaPlayerProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const initialView = searchParams.get("view") === "3d" ? "3d" : "2d";
+
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackRate, setPlaybackRate] = useState<0.5 | 1 | 2>(1);
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("2d");
+  const [viewMode, setViewModeState] = useState<"3d" | "2d">(initialView);
+
+  function setViewMode(mode: "3d" | "2d") {
+    setViewModeState(mode);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("view", mode === "3d" ? "3d" : "camera-bev");
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }
   const [isFullscreen, setIsFullscreen] = useState(false);
   const videoAreaRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
