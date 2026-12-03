@@ -14,13 +14,14 @@ const navItems = [
   { href: '/admin', label: 'Admin' },
 ];
 
-export function MainNav() {
+export function MainNav({ mode = 'all' }: { mode?: 'desktop' | 'mobile' | 'all' }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <nav className="hidden items-center gap-2 text-sm md:flex">
+      {(mode === 'desktop' || mode === 'all') && (
+        <nav className="hidden items-center gap-2 text-sm md:flex">
         {navItems.map((item) => {
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -39,7 +40,9 @@ export function MainNav() {
           );
         })}
       </nav>
+      )}
 
+      {(mode === 'mobile' || mode === 'all') && (
       <div className="relative md:hidden">
         <button
           type="button"
@@ -58,7 +61,7 @@ export function MainNav() {
         </button>
 
         {open && (
-          <nav className="absolute left-0 top-10 z-50 flex w-48 flex-col gap-1 rounded-lg border bg-card p-2 text-sm shadow-lg">
+          <nav className="absolute right-0 top-10 z-50 flex w-48 flex-col gap-1 rounded-lg border bg-card p-2 text-sm shadow-lg">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -80,6 +83,7 @@ export function MainNav() {
           </nav>
         )}
       </div>
+      )}
     </>
   );
 }
