@@ -182,9 +182,13 @@ export default function Home() {
           </div>
         </ScrollReveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {modules.map((m, idx) => (
-            <ScrollReveal key={m.title} delayMs={idx * 80}>
+            <ScrollReveal
+              key={m.title}
+              delayMs={idx * 80}
+              className={idx < 3 ? "lg:col-span-2" : "lg:col-span-3"}
+            >
               <Link
                 href={m.href}
                 className="card-perimeter-beam group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
