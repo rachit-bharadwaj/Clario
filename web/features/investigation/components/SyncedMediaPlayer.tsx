@@ -88,91 +88,156 @@ export function SyncedMediaPlayer({
 
     const w = canvas.width;
     const h = canvas.height;
-    const horizonY = h * 0.34;
+    const camW = Math.floor(w * 0.66);
+    const bevX = camW;
+    const bevW = w - camW;
+    const horizonY = h * 0.32;
 
-    // Sky-to-asphalt gradient
+    // 1. LEFT: FRONT CAMERA + FUSION OVERLAY
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#050814');
-    bg.addColorStop(0.34, '#0f172a');
+    bg.addColorStop(0, '#040711');
+    bg.addColorStop(0.32, '#0c162d');
     bg.addColorStop(1, '#090d16');
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, camW, h);
 
-    // Horizon glow
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    // Distance rings on road (60m, 40m, 20m)
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    ctx.lineTo(w, horizonY);
-    ctx.stroke();
+    [0.44, 0.6, 0.78].forEach((ry) => {
+      ctx.beginPath();
+      ctx.moveTo(0, h * ry);
+      ctx.lineTo(camW, h * ry);
+      ctx.stroke();
+    });
 
-    // Radar FOV cone
-    ctx.fillStyle = 'rgba(14, 165, 233, 0.09)';
+    // Ego-path corridor (translucent green/cyan)
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
     ctx.beginPath();
-    ctx.moveTo(w * 0.5, h);
-    ctx.lineTo(w * 0.16, horizonY);
-    ctx.lineTo(w * 0.84, horizonY);
+    ctx.moveTo(camW * 0.34, h);
+    ctx.lineTo(camW * 0.45, horizonY + 12);
+    ctx.lineTo(camW * 0.55, horizonY + 12);
+    ctx.lineTo(camW * 0.66, h);
     ctx.closePath();
     ctx.fill();
 
-    // Road lanes (Camera spline overlay)
+    // Lane boundaries
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(w * 0.22, h);
-    ctx.lineTo(w * 0.43, horizonY);
-    ctx.moveTo(w * 0.78, h);
-    ctx.lineTo(w * 0.57, horizonY);
+    ctx.moveTo(camW * 0.18, h);
+    ctx.lineTo(camW * 0.42, horizonY);
+    ctx.moveTo(camW * 0.82, h);
+    ctx.lineTo(camW * 0.58, horizonY);
     ctx.stroke();
 
     // Animated dashed center line
     ctx.save();
     ctx.setLineDash([12, 12]);
-    ctx.lineDashOffset = -(currentTime * 28) % 24;
+    ctx.lineDashOffset = -(currentTime * 30) % 24;
     ctx.strokeStyle = '#facc15';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(w * 0.5, h);
-    ctx.lineTo(w * 0.5, horizonY);
+    ctx.moveTo(camW * 0.5, h);
+    ctx.lineTo(camW * 0.5, horizonY);
     ctx.stroke();
     ctx.restore();
 
-    // Tracked Radar + Camera fusion target
+    // 3D-style Lead Vehicle + Corner Reticle
     const dist = 24 + Math.cos(currentTime * 0.6) * 5;
     const ttc = +(dist / 14.5).toFixed(1);
-    const targetX = w * 0.36 + Math.sin(currentTime * 0.35) * 48;
-    const targetY = h * 0.48;
+    const vx = camW * 0.38 + Math.sin(currentTime * 0.35) * 34;
+    const vy = h * 0.5;
+    const vw = 54;
+    const vh = 32;
 
+    // Vehicle body + cabin
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+    ctx.fillRect(vx - vw / 2, vy - vh / 2, vw, vh);
+    ctx.fillStyle = 'rgba(51, 65, 85, 0.95)';
+    ctx.fillRect(vx - vw * 0.36, vy - vh * 0.78, vw * 0.72, vh * 0.34);
+    // Taillights
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(vx - vw / 2 + 3, vy - 2, 9, 4);
+    ctx.fillRect(vx + vw / 2 - 12, vy - 2, 9, 4);
+
+    // Corner-bracketed ADAS detection reticle
+    const rx = vx - vw / 2 - 6;
+    const ry = vy - vh * 0.82 - 4;
+    const rw = vw + 12;
+    const rh = vh * 1.32 + 8;
+    const cLen = 8;
     ctx.strokeStyle = '#22c55e';
     ctx.lineWidth = 2;
-    ctx.strokeRect(targetX - 28, targetY - 18, 56, 36);
-
-    // Corner reticles
-    ctx.fillStyle = 'rgba(34, 197, 94, 0.14)';
-    ctx.fillRect(targetX - 28, targetY - 18, 56, 36);
+    ctx.beginPath();
+    ctx.moveTo(rx, ry + cLen); ctx.lineTo(rx, ry); ctx.lineTo(rx + cLen, ry);
+    ctx.moveTo(rx + rw - cLen, ry); ctx.lineTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + cLen);
+    ctx.moveTo(rx, ry + rh - cLen); ctx.lineTo(rx, ry + rh); ctx.lineTo(rx + cLen, ry + rh);
+    ctx.moveTo(rx + rw - cLen, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.lineTo(rx + rw, ry + rh - cLen);
+    ctx.stroke();
 
     ctx.fillStyle = '#4ade80';
-    ctx.font = '600 11px monospace';
-    ctx.fillText(`ID#04 • ${dist.toFixed(1)}m • TTC ${ttc}s`, targetX - 48, targetY - 24);
+    ctx.font = '600 10px monospace';
+    ctx.fillText(`VEH #04 • ${dist.toFixed(1)}m • TTC ${ttc}s`, rx - 4, ry - 6);
 
-    // Ego vehicle reference at bottom
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(w * 0.5 - 26, h - 22, 52, 18);
+    // 2. RIGHT: BIRD'S-EYE-VIEW (BEV) RADAR OCCUPANCY GRID
+    ctx.fillStyle = '#060b16';
+    ctx.fillRect(bevX, 0, bevW, h);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(bevX, 0);
+    ctx.lineTo(bevX, h);
+    ctx.stroke();
+
+    const bevCx = bevX + bevW / 2;
+    const bevEgoY = h - 34;
+
+    // Concentric radar range rings
+    [55, 110, 165].forEach((r) => {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.beginPath();
+      ctx.arc(bevCx, bevEgoY, r, Math.PI, 2 * Math.PI);
+      ctx.stroke();
+    });
+
+    // Radar FOV cone in BEV
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(bevCx, bevEgoY);
+    ctx.arc(bevCx, bevEgoY, 175, Math.PI * 1.22, Math.PI * 1.78);
+    ctx.closePath();
+    ctx.fill();
+
+    // BEV Ego car
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(bevCx - 8, bevEgoY - 12, 16, 24);
+
+    // BEV Target blip + velocity vector
+    const blipX = bevCx - 22 + Math.sin(currentTime * 0.35) * 18;
+    const blipY = bevEgoY - dist * 4.2;
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(blipX - 6, blipY - 9, 12, 18);
+    ctx.strokeStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.moveTo(blipX, blipY - 9);
+    ctx.lineTo(blipX, blipY - 24);
+    ctx.stroke();
+
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '10px monospace';
-    ctx.fillText('EGO', w * 0.5 - 10, h - 9);
+    ctx.font = '600 10px monospace';
+    ctx.fillText('BEV RADAR', bevX + 10, 44);
 
     // Top telemetry HUD bar
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-    ctx.fillRect(0, 0, w, 30);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+    ctx.fillRect(0, 0, w, 28);
     ctx.fillStyle = '#e2e8f0';
     ctx.font = '600 11px monospace';
     const speed = (82 + Math.sin(currentTime * 0.4) * 3).toFixed(0);
     ctx.fillText(
       `CAM+RADAR FUSION  |  EGO ${speed} km/h  |  t=${currentTime.toFixed(1)}s / ${DEMO_DURATION}s`,
-      14,
-      19,
+      12,
+      18,
     );
   }, [currentTime]);
 
