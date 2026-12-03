@@ -182,12 +182,23 @@ export default function Home() {
           </div>
         </ScrollReveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {modules.map((m, idx) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {modules.map((m, idx) => {
+            const bentoClass =
+              idx === 0
+                ? "lg:col-span-2"
+                : idx === 2
+                  ? "lg:row-span-2"
+                  : idx === 3
+                    ? "lg:col-span-2"
+                    : idx === 6
+                      ? "lg:col-span-3"
+                      : "";
+            return (
             <ScrollReveal
               key={m.title}
               delayMs={idx * 80}
-              className={idx < 3 ? "lg:col-span-2" : "lg:col-span-3"}
+              className={bentoClass}
             >
               <Link
                 href={m.href}
@@ -210,7 +221,8 @@ export default function Home() {
                 </span>
               </Link>
             </ScrollReveal>
-          ))}
+            );
+          })}
         </div>
       </section>
 
