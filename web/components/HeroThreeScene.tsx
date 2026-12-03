@@ -54,19 +54,21 @@ export function HeroThreeScene() {
     egoGroup.position.set(0, 0, 5);
     scene.add(egoGroup);
 
-    const coneGeo = new THREE.ConeGeometry(8, 20, 32, 1, true);
-    coneGeo.rotateX(Math.PI / 2);
-    const radarCone = new THREE.Mesh(
-      coneGeo,
-      new THREE.MeshBasicMaterial({
+    // Flat ground-level Radar FOV arcs radiating forward from Ego
+    const radarGroup = new THREE.Group();
+    radarGroup.position.set(0, 0.03, 3.2);
+    [5, 9, 13, 17].forEach((radius, idx) => {
+      const arcGeo = new THREE.RingGeometry(radius - 0.12, radius, 48, 1, Math.PI * 0.28, Math.PI * 0.44);
+      arcGeo.rotateX(-Math.PI / 2);
+      const arcMat = new THREE.MeshBasicMaterial({
         color: '#0284c7',
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.45 - idx * 0.08,
         side: THREE.DoubleSide,
-      }),
-    );
-    radarCone.position.set(0, 0.6, -5);
-    scene.add(radarCone);
+      });
+      radarGroup.add(new THREE.Mesh(arcGeo, arcMat));
+    });
+    scene.add(radarGroup);
 
     const targetGroup = new THREE.Group();
     targetGroup.position.set(-1.4, 0, -6);
