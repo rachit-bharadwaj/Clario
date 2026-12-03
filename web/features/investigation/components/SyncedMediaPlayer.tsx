@@ -302,59 +302,72 @@ export function SyncedMediaPlayer({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant={viewMode === "3d" ? "default" : "outline"}
-            onClick={() => setViewMode("3d")}
-          >
-            3D Scene
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === "2d" ? "default" : "outline"}
-            onClick={() => setViewMode("2d")}
-          >
-            Camera + BEV
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              setCurrentTime((t) => Math.max(0, +(t - 1).toFixed(1)))
-            }
-          >
-            -1s
-          </Button>
-          <Button
-            size="sm"
-            variant={isPlaying ? "secondary" : "default"}
-            onClick={() => setIsPlaying((p) => !p)}
-          >
-            {isPlaying ? "Pause" : "Play"}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              setCurrentTime((t) =>
-                Math.min(DEMO_DURATION, +(t + 1).toFixed(1)),
-              )
-            }
-          >
-            +1s
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="font-mono text-xs"
-            onClick={() =>
-              setPlaybackRate((r) => (r === 1 ? 2 : r === 2 ? 0.5 : 1))
-            }
-          >
-            {playbackRate}x
-          </Button>
-          <span className="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg border bg-muted/60 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("2d")}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                viewMode === "2d"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Camera + BEV
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("3d")}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                viewMode === "3d"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              3D Scene
+            </button>
+          </div>
+
+          <div className="inline-flex items-center divide-x rounded-lg border bg-background">
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentTime((t) => Math.max(0, +(t - 1).toFixed(1)))
+              }
+              className="px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              -1s
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              className="px-3 py-1 text-xs font-semibold text-primary hover:bg-muted"
+            >
+              {isPlaying ? "Pause" : "Play"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentTime((t) =>
+                  Math.min(DEMO_DURATION, +(t + 1).toFixed(1)),
+                )
+              }
+              className="px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              +1s
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setPlaybackRate((r) => (r === 1 ? 2 : r === 2 ? 0.5 : 1))
+              }
+              className="px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              {playbackRate}x
+            </button>
+          </div>
+
+          <span className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             {currentTime.toFixed(1)}s / {DEMO_DURATION}s
           </span>
         </div>
