@@ -93,6 +93,96 @@ const guarantees = [
   },
 ];
 
+function ModuleGraphic({ tag }: { tag: string }) {
+  switch (tag) {
+    case "DISCOVERY":
+      return (
+        <svg viewBox="0 0 180 64" className="mt-4 h-16 w-full text-primary" fill="none">
+          <rect x="8" y="34" width="18" height="22" rx="3" fill="currentColor" fillOpacity="0.2" />
+          <rect x="34" y="22" width="18" height="34" rx="3" fill="currentColor" fillOpacity="0.45" />
+          <rect x="60" y="12" width="18" height="44" rx="3" fill="currentColor" fillOpacity="0.85" />
+          <rect x="86" y="26" width="18" height="30" rx="3" fill="currentColor" fillOpacity="0.35" />
+          <rect x="112" y="16" width="18" height="40" rx="3" fill="currentColor" fillOpacity="0.65" />
+          <path d="M17 28 L43 18 L69 8 L95 22 L121 12 L152 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case "EXECUTIONS":
+      return (
+        <svg viewBox="0 0 180 64" className="mt-4 h-16 w-full text-primary" fill="none">
+          {[10, 28, 46].map((y, i) => (
+            <g key={y}>
+              <rect x="8" y={y} width="164" height="12" rx="3" fill="currentColor" fillOpacity={0.08 + i * 0.05} />
+              <circle cx="18" cy={y + 6} r="3" fill="currentColor" fillOpacity={i === 1 ? 0.4 : 0.85} />
+              <rect x="28" y={y + 4} width="64" height="4" rx="2" fill="currentColor" fillOpacity="0.35" />
+              <rect x="132" y={y + 3} width="32" height="6" rx="3" fill="currentColor" fillOpacity="0.6" />
+            </g>
+          ))}
+        </svg>
+      );
+    case "INVESTIGATION":
+      return (
+        <svg viewBox="0 0 180 120" className="my-4 h-28 w-full text-primary" fill="none">
+          <path d="M90 105 L26 22 A82 82 0 0 1 154 22 Z" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeOpacity="0.3" />
+          <path d="M90 105 L48 48 A52 52 0 0 1 132 48" stroke="currentColor" strokeOpacity="0.3" strokeDasharray="4 4" />
+          <rect x="78" y="92" width="24" height="14" rx="3" fill="currentColor" />
+          <rect x="64" y="34" width="28" height="18" rx="3" stroke="currentColor" strokeWidth="2" fill="currentColor" fillOpacity="0.2" />
+          <line x1="78" y1="34" x2="78" y2="20" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      );
+    case "COVERAGE":
+      return (
+        <svg viewBox="0 0 180 64" className="mt-4 h-16 w-full text-primary" fill="none">
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2, 3, 4, 5].map((c) => (
+              <rect
+                key={`${r}-${c}`}
+                x={8 + c * 28}
+                y={6 + r * 14}
+                width="22"
+                height="10"
+                rx="2"
+                fill="currentColor"
+                fillOpacity={((r + c) % 3 === 0 ? 0.85 : (r + c) % 2 === 0 ? 0.45 : 0.18)}
+              />
+            )),
+          )}
+        </svg>
+      );
+    case "COMPARISON":
+      return (
+        <svg viewBox="0 0 180 64" className="mt-4 h-16 w-full text-primary" fill="none">
+          <rect x="10" y="10" width="72" height="44" rx="5" stroke="currentColor" strokeOpacity="0.35" fill="currentColor" fillOpacity="0.06" />
+          <rect x="98" y="10" width="72" height="44" rx="5" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.14" />
+          <rect x="20" y="22" width="44" height="6" rx="3" fill="currentColor" fillOpacity="0.45" />
+          <rect x="20" y="34" width="32" height="6" rx="3" fill="currentColor" fillOpacity="0.25" />
+          <rect x="108" y="22" width="52" height="6" rx="3" fill="currentColor" fillOpacity="0.85" />
+          <rect x="108" y="34" width="40" height="6" rx="3" fill="currentColor" fillOpacity="0.5" />
+        </svg>
+      );
+    case "OBSERVABILITY":
+      return (
+        <svg viewBox="0 0 180 64" className="mt-4 h-16 w-full text-primary" fill="none">
+          <line x1="28" y1="32" x2="152" y2="32" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+          {[28, 70, 112, 152].map((cx, i) => (
+            <g key={cx}>
+              <circle cx={cx} cy="32" r="10" fill="currentColor" fillOpacity={0.18 + i * 0.2} stroke="currentColor" strokeWidth="1.5" />
+              <circle cx={cx} cy="32" r="3.5" fill="currentColor" />
+            </g>
+          ))}
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 180 44" className="mt-3 h-11 w-44 text-primary" fill="none">
+          <path d="M22 8 L36 13 V23 C36 31 29 36 22 38 C15 36 8 31 8 23 V13 L22 8 Z" stroke="currentColor" strokeWidth="1.8" fill="currentColor" fillOpacity="0.15" />
+          <path d="M17 22 L21 26 L28 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="50" y="14" width="90" height="5" rx="2.5" fill="currentColor" fillOpacity="0.35" />
+          <rect x="50" y="25" width="60" height="5" rx="2.5" fill="currentColor" fillOpacity="0.2" />
+        </svg>
+      );
+  }
+}
+
 export default function Home() {
   return (
     <div className="flex flex-col">
@@ -215,6 +305,7 @@ export default function Home() {
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     {m.desc}
                   </p>
+                  <ModuleGraphic tag={m.tag} />
                 </div>
                 <span className="pt-5 text-xs font-semibold text-primary">
                   {m.cta} →
