@@ -143,28 +143,73 @@ export function SyncedMediaPlayer({
     ctx.stroke();
     ctx.restore();
 
-    // 3D-style Lead Vehicle + Corner Reticle
+    // 3D-style Realistic Lead Car + Corner Reticle
     const dist = 24 + Math.cos(currentTime * 0.6) * 5;
     const ttc = +(dist / 14.5).toFixed(1);
     const vx = camW * 0.38 + Math.sin(currentTime * 0.35) * 34;
-    const vy = h * 0.5;
-    const vw = 54;
-    const vh = 32;
+    const vy = h * 0.51;
+    const vw = 62;
+    const vh = 34;
 
-    // Vehicle body + cabin
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
-    ctx.fillRect(vx - vw / 2, vy - vh / 2, vw, vh);
-    ctx.fillStyle = 'rgba(51, 65, 85, 0.95)';
-    ctx.fillRect(vx - vw * 0.36, vy - vh * 0.78, vw * 0.72, vh * 0.34);
-    // Taillights
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(vx, vy + vh * 0.54, vw * 0.56, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tires
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(vx - vw * 0.44, vy + vh * 0.25, 11, 10);
+    ctx.fillRect(vx + vw * 0.44 - 11, vy + vh * 0.25, 11, 10);
+
+    // Lower body + bumper
+    const bodyGrad = ctx.createLinearGradient(0, vy - vh * 0.3, 0, vy + vh * 0.4);
+    bodyGrad.addColorStop(0, '#475569');
+    bodyGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.roundRect(vx - vw / 2, vy - vh * 0.25, vw, vh * 0.65, 6);
+    ctx.fill();
+
+    // Cabin / roof
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(vx - vw * 0.38, vy - vh * 0.25);
+    ctx.lineTo(vx - vw * 0.26, vy - vh * 0.72);
+    ctx.lineTo(vx + vw * 0.26, vy - vh * 0.72);
+    ctx.lineTo(vx + vw * 0.38, vy - vh * 0.25);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rear windshield with subtle sky reflection
+    const glassGrad = ctx.createLinearGradient(0, vy - vh * 0.68, 0, vy - vh * 0.28);
+    glassGrad.addColorStop(0, '#38bdf8');
+    glassGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = glassGrad;
+    ctx.beginPath();
+    ctx.moveTo(vx - vw * 0.3, vy - vh * 0.28);
+    ctx.lineTo(vx - vw * 0.22, vy - vh * 0.64);
+    ctx.lineTo(vx + vw * 0.22, vy - vh * 0.64);
+    ctx.lineTo(vx + vw * 0.3, vy - vh * 0.28);
+    ctx.closePath();
+    ctx.fill();
+
+    // Side mirrors
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(vx - vw * 0.56, vy - vh * 0.24, 6, 4);
+    ctx.fillRect(vx + vw * 0.5, vy - vh * 0.24, 6, 4);
+
+    // Glowing LED taillights + license plate
     ctx.fillStyle = '#ef4444';
-    ctx.fillRect(vx - vw / 2 + 3, vy - 2, 9, 4);
-    ctx.fillRect(vx + vw / 2 - 12, vy - 2, 9, 4);
+    ctx.fillRect(vx - vw * 0.44, vy - vh * 0.1, 12, 4);
+    ctx.fillRect(vx + vw * 0.44 - 12, vy - vh * 0.1, 12, 4);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(vx - 8, vy + 1, 16, 5);
 
     // Corner-bracketed ADAS detection reticle
-    const rx = vx - vw / 2 - 6;
-    const ry = vy - vh * 0.82 - 4;
-    const rw = vw + 12;
+    const rx = vx - vw / 2 - 7;
+    const ry = vy - vh * 0.78 - 4;
+    const rw = vw + 14;
     const rh = vh * 1.32 + 8;
     const cLen = 8;
     ctx.strokeStyle = '#22c55e';
