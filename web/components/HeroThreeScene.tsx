@@ -101,9 +101,14 @@ export function HeroThreeScene() {
       scene.add(boxHelper);
     });
 
+    const clock = new THREE.Clock();
     let rafId = 0;
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      targetGroup.position.x = -1.2 + Math.sin(t * 0.7) * 1.8;
+      targetGroup.position.z = -6 + Math.cos(t * 0.9) * 2.5;
+      grid.position.z = (t * 6) % 2;
       if (boxHelper) boxHelper.update();
       controls.update();
       renderer.render(scene, camera);
