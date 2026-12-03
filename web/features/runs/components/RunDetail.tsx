@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { runService } from '../services/runService';
@@ -51,9 +52,17 @@ export function RunDetail({ id }: { id: string }) {
               Test Run Detail
             </h1>
           </div>
-          <span className="rounded bg-secondary px-3 py-1 text-sm font-medium">
-            {run.sourceOutcome}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="rounded bg-secondary px-3 py-1 text-sm font-medium">
+              {run.sourceOutcome}
+            </span>
+            <Link
+              href={`/runs/${run.id}/investigate`}
+              className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              Investigate (Video &amp; Logs) →
+            </Link>
+          </div>
         </div>
 
         <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
