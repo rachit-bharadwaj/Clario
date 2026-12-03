@@ -56,6 +56,18 @@ export function HeroThreeScene() {
 
 
 
+    // Sweeping ground-level radar scan ring
+    const scanMat = new THREE.MeshBasicMaterial({
+      color: '#0284c7',
+      transparent: true,
+      opacity: 0.45,
+      side: THREE.DoubleSide,
+    });
+    const scanRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.06, 64), scanMat);
+    scanRing.rotation.x = -Math.PI / 2;
+    scanRing.position.set(0, 0.03, 5);
+    scene.add(scanRing);
+
     const targetGroup = new THREE.Group();
     targetGroup.position.set(-1.4, 0, -6);
     scene.add(targetGroup);
@@ -94,6 +106,9 @@ export function HeroThreeScene() {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
+      const pulse = (t * 0.65) % 1;
+      scanRing.scale.setScalar(1 + pulse * 14);
+      scanMat.opacity = (1 - pulse) * 0.45;
       targetGroup.position.x = -1.2 + Math.sin(t * 0.7) * 1.8;
       targetGroup.position.z = -6 + Math.cos(t * 0.9) * 2.5;
       grid.position.z = (t * 6) % 2;
