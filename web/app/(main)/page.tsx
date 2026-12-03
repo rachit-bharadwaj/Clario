@@ -106,12 +106,12 @@ const BENTO_IMAGES: Record<string, string> = {
 function ModuleGraphic({ tag }: { tag: string }) {
   const src = BENTO_IMAGES[tag] ?? "/bento/discovery.jpg";
   return (
-    <div className="mt-4 overflow-hidden rounded-lg border bg-white">
+    <div className="pointer-events-none mt-4 overflow-hidden">
       <img
         src={src}
         alt={tag}
         loading="lazy"
-        className={`w-full object-cover ${
+        className={`w-full object-cover mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)] dark:mix-blend-normal ${
           tag === "INVESTIGATION" ? "h-48" : tag === "GOVERNANCE" ? "h-28" : "h-32"
         }`}
       />
