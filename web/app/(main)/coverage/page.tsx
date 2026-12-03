@@ -178,15 +178,15 @@ export default function CoveragePage() {
           </div>
           <Link
             href="/runs"
-            className="rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
+            className="whitespace-nowrap rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
           >
             Open Run Explorer →
           </Link>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border bg-card p-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="min-w-0 overflow-hidden rounded-xl border bg-card p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Coverage by Environment</h2>
             <span className="font-mono text-xs text-muted-foreground">Avg Pass %</span>
@@ -215,7 +215,7 @@ export default function CoveragePage() {
           </ChartContainer>
         </div>
 
-        <div className="rounded-xl border bg-card p-5">
+        <div className="min-w-0 overflow-hidden rounded-xl border bg-card p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Feature Readiness Breakdown</h2>
             <span className="font-mono text-xs text-muted-foreground">Pass vs Fail</span>
