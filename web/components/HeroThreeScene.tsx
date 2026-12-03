@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export function HeroThreeScene() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -56,17 +57,20 @@ export function HeroThreeScene() {
 
 
 
-    // Sweeping ground-level radar scan ring
-    const scanMat = new THREE.MeshBasicMaterial({
-      color: '#0284c7',
-      transparent: true,
-      opacity: 0.45,
-      side: THREE.DoubleSide,
+    // Multiple staggered ground-level radar scan waves
+    const scanWaves = [0, 0.33, 0.66].map((offset) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: '#0284c7',
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.06, 64), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(0, 0.03, 5);
+      scene.add(mesh);
+      return { mesh, mat, offset };
     });
-    const scanRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.06, 64), scanMat);
-    scanRing.rotation.x = -Math.PI / 2;
-    scanRing.position.set(0, 0.03, 5);
-    scene.add(scanRing);
 
     const targetGroup = new THREE.Group();
     targetGroup.position.set(-1.4, 0, -6);
@@ -85,10 +89,17 @@ export function HeroThreeScene() {
       model.position.set(-center.x, -scaledBox.min.y, -center.z);
     };
 
+    let loadedCount = 0;
+    const markLoaded = () => {
+      loadedCount += 1;
+      if (loadedCount >= 2) setIsLoaded(true);
+    };
+
     loader.load('/models/ego-car.glb', (gltf) => {
       const model = gltf.scene;
       fitModel(model, 4.4);
       egoGroup.add(model);
+      markLoaded();
     });
 
     let boxHelper: THREE.BoxHelper | null = null;
@@ -99,6 +110,7 @@ export function HeroThreeScene() {
       targetGroup.add(model);
       boxHelper = new THREE.BoxHelper(model, '#0284c7');
       scene.add(boxHelper);
+      markLoaded();
     });
 
     const clock = new THREE.Clock();
@@ -106,9 +118,11 @@ export function HeroThreeScene() {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      const pulse = (t * 0.65) % 1;
-      scanRing.scale.setScalar(1 + pulse * 14);
-      scanMat.opacity = (1 - pulse) * 0.45;
+      scanWaves.forEach(({ mesh, mat, offset }) => {
+        const pulse = (t * 0.55 + offset) % 1;
+        mesh.scale.setScalar(1 + pulse * 14);
+        mat.opacity = (1 - pulse) * 0.42;
+      });
       targetGroup.position.x = -1.2 + Math.sin(t * 0.7) * 1.8;
       targetGroup.position.z = -6 + Math.cos(t * 0.9) * 2.5;
       grid.position.z = (t * 6) % 2;
@@ -139,5 +153,17 @@ export function HeroThreeScene() {
     };
   }, []);
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" />
+      {!isLoaded && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-xs">
+          <div className="flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 font-mono text-xs text-muted-foreground shadow-sm">
+            <span className="h-2 w-2 animate-ping rounded-full bg-primary" />
+            Loading 3D ADAS Scene...
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
