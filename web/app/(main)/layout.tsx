@@ -2,16 +2,7 @@ import { UserMenu } from "@/features/auth";
 import { icons } from "@/public/icons";
 import Image from "next/image";
 import Link from "next/link";
-
-const navItems = [
-  { href: "/campaigns", label: "Campaigns" },
-  { href: "/runs", label: "Test Runs" },
-  { href: "/coverage", label: "Coverage" },
-  { href: "/compare", label: "Compare" },
-  { href: "/data-chain", label: "Data Chain" },
-  { href: "/imports", label: "Imports" },
-  { href: "/admin", label: "Admin" },
-];
+import { MainNav } from "./MainNav";
 
 export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
@@ -31,17 +22,7 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
               />
               Clario
             </Link>
-            <nav className="flex flex-wrap items-center gap-4 text-sm">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <MainNav />
           </div>
           <UserMenu />
         </div>
