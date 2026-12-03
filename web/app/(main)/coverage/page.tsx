@@ -3,6 +3,24 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -60,6 +78,15 @@ const BASELINE_MATRIX: Record<string, Record<string, Omit<MatrixCell, 'isLive'>>
     real_world: { total: 19, passed: 14, failed: 5, coveragePct: 74 },
   },
 };
+
+const envChartConfig = {
+  coverage: { label: 'Avg Pass %', color: '#0284c7' },
+} satisfies ChartConfig;
+
+const readinessChartConfig = {
+  passed: { label: 'Passed', color: '#10b981' },
+  failed: { label: 'Failed', color: '#f43f5e' },
+} satisfies ChartConfig;
 
 function cellBadgeClass(pct: number) {
   if (pct >= 90) return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
@@ -164,30 +191,28 @@ export default function CoveragePage() {
             <h2 className="text-sm font-semibold">Coverage by Environment</h2>
             <span className="font-mono text-xs text-muted-foreground">Avg Pass %</span>
           </div>
-          <div className="space-y-3">
-            {ENVIRONMENTS.map((env) => {
-              const cells = visibleFeatures.map((f) => matrix[f.code][env.key]);
-              const avg = cells.length
-                ? Math.round(cells.reduce((s, c) => s + c.coveragePct, 0) / cells.length)
-                : 0;
-              const barColor =
-                avg >= 90 ? 'bg-emerald-500' : avg >= 75 ? 'bg-amber-500' : 'bg-rose-500';
-              return (
-                <div key={env.key} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="font-medium">{env.label}</span>
-                    <span className="font-mono font-semibold">{avg}%</span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full rounded-full transition-all ${barColor}`}
-                      style={{ width: `${avg}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ChartContainer config={envChartConfig} className="min-h-[220px] w-full">
+            <BarChart
+              accessibilityLayer
+              layout="vertical"
+              data={ENVIRONMENTS.map((env) => {
+                const cells = visibleFeatures.map((f) => matrix[f.code][env.key]);
+                const avg = cells.length
+                  ? Math.round(cells.reduce((s, c) => s + c.coveragePct, 0) / cells.length)
+                  : 0;
+                return {
+                  env: env.key === 'proving_ground' ? 'Proving Gnd' : env.key === 'real_world' ? 'Real-World' : env.key,
+                  coverage: avg,
+                };
+              })}
+            >
+              <CartesianGrid horizontal={false} />
+              <XAxis type="number" domain={[0, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+              <YAxis dataKey="env" type="category" tickLine={false} axisLine={false} width={78} tick={{ fontSize: 11 }} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Bar dataKey="coverage" fill="var(--color-coverage)" radius={4} barSize={18} />
+            </BarChart>
+          </ChartContainer>
         </div>
 
         <div className="rounded-xl border bg-card p-5">
@@ -195,30 +220,39 @@ export default function CoveragePage() {
             <h2 className="text-sm font-semibold">Feature Readiness Breakdown</h2>
             <span className="font-mono text-xs text-muted-foreground">Pass vs Fail</span>
           </div>
-          <div className="space-y-3">
-            {visibleFeatures.map((feat) => {
-              const cells = ENVIRONMENTS.map((e) => matrix[feat.code][e.key]);
-              const total = cells.reduce((s, c) => s + c.total, 0);
-              const passed = cells.reduce((s, c) => s + c.passed, 0);
-              const pct = total ? Math.round((passed / total) * 100) : 0;
-              return (
-                <div key={feat.code} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="font-mono font-semibold">{feat.code}</span>
-                    <span className="text-muted-foreground">
-                      {passed}/{total} passed ({pct}%)
-                    </span>
-                  </div>
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-rose-500/30">
-                    <div
-                      className="h-full bg-emerald-500 transition-all"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ChartContainer config={readinessChartConfig} className="min-h-[220px] w-full">
+            <PieChart>
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
+              <Pie
+                data={(() => {
+                  const allCells = visibleFeatures.flatMap((feat) =>
+                    ENVIRONMENTS.map((e) => matrix[feat.code][e.key]),
+                  );
+                  return [
+                    {
+                      name: 'passed',
+                      value: allCells.reduce((s, c) => s + c.passed, 0),
+                      fill: 'var(--color-passed)',
+                    },
+                    {
+                      name: 'failed',
+                      value: allCells.reduce((s, c) => s + c.failed, 0),
+                      fill: 'var(--color-failed)',
+                    },
+                  ];
+                })()}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={52}
+                outerRadius={82}
+                paddingAngle={3}
+              >
+                <Cell fill="var(--color-passed)" />
+                <Cell fill="var(--color-failed)" />
+              </Pie>
+            </PieChart>
+          </ChartContainer>
         </div>
       </div>
 
