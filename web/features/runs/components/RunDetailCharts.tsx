@@ -65,8 +65,8 @@ export function RunDetailCharts({ run }: { run: TestRunDetail }) {
         ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <div className="rounded-xl border bg-card p-4">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="min-w-0 overflow-hidden rounded-xl border bg-card p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold">KPI vs Target Threshold</h3>
           <span className="font-mono text-[11px] text-muted-foreground">
@@ -92,7 +92,7 @@ export function RunDetailCharts({ run }: { run: TestRunDetail }) {
         </ChartContainer>
       </div>
 
-      <div className="rounded-xl border bg-card p-4">
+      <div className="min-w-0 overflow-hidden rounded-xl border bg-card p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Signal Telemetry (0–60s)</h3>
           <span className="font-mono text-[11px] text-muted-foreground">
@@ -130,7 +130,7 @@ export function RunDetailCharts({ run }: { run: TestRunDetail }) {
         </ChartContainer>
       </div>
 
-      <div className="rounded-xl border bg-card p-4">
+      <div className="min-w-0 overflow-hidden rounded-xl border bg-card p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Sensor &amp; Pipeline Health</h3>
           <span className="font-mono text-[11px] text-muted-foreground">

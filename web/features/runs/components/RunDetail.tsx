@@ -59,7 +59,7 @@ export function RunDetail({ id }: { id: string }) {
             </span>
             <Link
               href={`/runs/${run.id}/investigate`}
-              className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+              className="whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
               Investigate (Video &amp; Logs) →
             </Link>
