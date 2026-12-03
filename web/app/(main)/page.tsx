@@ -37,9 +37,16 @@ const modules = [
   {
     tag: "EXECUTIONS",
     title: "Test-Run Explorer",
-    desc: "Server-side search and filtering across Real-World, HIL, SIL, and Proving-Ground runs.",
+    desc: "Filter Real-World, HIL, SIL, and Proving-Ground runs by ADAS feature (BSM, CWA, LDP, CMSR) and sensor modality.",
     href: "/runs",
     cta: "Explore Runs",
+  },
+  {
+    tag: "INVESTIGATION",
+    title: "3D & Sensor Workbench",
+    desc: "Synced Front Camera + BEV Radar + interactive 3D Three.js scene locked to the ADAS Event & Log Timeline.",
+    href: "/runs",
+    cta: "Inspect Runs",
   },
   {
     tag: "COVERAGE",
