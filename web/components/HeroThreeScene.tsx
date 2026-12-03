@@ -65,7 +65,7 @@ export function HeroThreeScene() {
         opacity: 0.45,
         side: THREE.DoubleSide,
       });
-      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.06, 64), mat);
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.99, 1.015, 64), mat);
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.set(0, 0.03, 5);
       scene.add(mesh);
@@ -158,9 +158,10 @@ export function HeroThreeScene() {
       <div ref={containerRef} className="h-full w-full" />
       {!isLoaded && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-xs">
-          <div className="flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 font-mono text-xs text-muted-foreground shadow-sm">
-            <span className="h-2 w-2 animate-ping rounded-full bg-primary" />
-            Loading 3D ADAS Scene...
+          <div className="relative flex h-16 w-16 items-center justify-center">
+            <span className="absolute h-full w-full animate-ping rounded-full border-2 border-primary/40" />
+            <span className="absolute h-10 w-10 animate-pulse rounded-full border border-primary/60" />
+            <span className="h-3 w-3 rounded-full bg-primary" />
           </div>
         </div>
       )}
