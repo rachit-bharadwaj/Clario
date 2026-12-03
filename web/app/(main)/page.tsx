@@ -112,7 +112,7 @@ function ModuleGraphic({ tag }: { tag: string }) {
         alt={tag}
         loading="lazy"
         className={`w-full object-cover mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)] dark:mix-blend-normal ${
-          tag === "INVESTIGATION" ? "h-48" : tag === "GOVERNANCE" ? "h-28" : "h-32"
+          tag === "INVESTIGATION" ? "h-80" : tag === "GOVERNANCE" ? "h-28" : "h-32"
         }`}
       />
     </div>
