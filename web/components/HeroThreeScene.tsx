@@ -16,8 +16,8 @@ export function HeroThreeScene() {
     const height = container.clientHeight || 420;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f8fafc');
-    scene.fog = new THREE.Fog('#f8fafc', 22, 65);
+    scene.background = new THREE.Color('#ffffff');
+    scene.fog = new THREE.Fog('#ffffff', 22, 65);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
     camera.position.set(10, 6.5, 13);
@@ -54,21 +54,7 @@ export function HeroThreeScene() {
     egoGroup.position.set(0, 0, 5);
     scene.add(egoGroup);
 
-    // Flat ground-level Radar FOV arcs radiating forward from Ego
-    const radarGroup = new THREE.Group();
-    radarGroup.position.set(0, 0.03, 3.2);
-    [5, 9, 13, 17].forEach((radius, idx) => {
-      const arcGeo = new THREE.RingGeometry(radius - 0.12, radius, 48, 1, Math.PI * 0.28, Math.PI * 0.44);
-      arcGeo.rotateX(-Math.PI / 2);
-      const arcMat = new THREE.MeshBasicMaterial({
-        color: '#0284c7',
-        transparent: true,
-        opacity: 0.45 - idx * 0.08,
-        side: THREE.DoubleSide,
-      });
-      radarGroup.add(new THREE.Mesh(arcGeo, arcMat));
-    });
-    scene.add(radarGroup);
+
 
     const targetGroup = new THREE.Group();
     targetGroup.position.set(-1.4, 0, -6);
