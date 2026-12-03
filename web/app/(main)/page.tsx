@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { HeroThreeScene } from "@/components/HeroThreeScene";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 
 const workflow = [
@@ -157,13 +158,7 @@ export default function Home() {
         </div>
 
         <div className="relative h-72 w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[58%] [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]">
-          <Image
-            src="/images/adas-workbench-light.jpg"
-            alt="ADAS test vehicle with lidar, radar sensor arcs, and telemetry"
-            fill
-            className="object-cover object-center"
-            priority
-          />
+          <HeroThreeScene />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background to-transparent" />
         </div>
       </section>
