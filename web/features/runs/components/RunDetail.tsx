@@ -44,26 +44,26 @@ export function RunDetail({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <div className="rounded-lg border bg-card p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="font-mono text-xs text-muted-foreground">
               {run.runId}
             </p>
-            <h1 className="mt-1 font-heading text-2xl font-bold">
-              Test Run Detail
-            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2.5">
+              <h1 className="font-heading text-2xl font-bold">
+                Test Run Detail
+              </h1>
+              <span className="rounded bg-secondary px-2.5 py-0.5 text-xs font-medium">
+                {run.sourceOutcome}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="rounded bg-secondary px-3 py-1 text-sm font-medium">
-              {run.sourceOutcome}
-            </span>
-            <Link
-              href={`/runs/${run.id}/investigate`}
-              className="whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
-              Investigate (Video &amp; Logs) →
-            </Link>
-          </div>
+          <Link
+            href={`/runs/${run.id}/investigate`}
+            className="w-full whitespace-nowrap rounded-md bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:opacity-90 sm:w-auto sm:py-1.5"
+          >
+            Investigate (Video &amp; Logs) →
+          </Link>
         </div>
 
         <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
